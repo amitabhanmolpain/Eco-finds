@@ -1,4 +1,4 @@
-FROM node:18-alpine as build
+FROM node:18-alpine AS build
 
 WORKDIR /app
 
@@ -17,6 +17,7 @@ FROM node:18-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=80
+ENV HOSTNAME=0.0.0.0
 
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static

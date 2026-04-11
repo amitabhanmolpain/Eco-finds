@@ -4,18 +4,18 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 
 import Landing from "./components/Landing";
-import Cart from "./pages/Cart";
-import Profile from "./pages/Profile";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
+import Cart from "./screens/Cart";
+import Profile from "./screens/Profile";
+import Login from "./screens/Login";
+import Signup from "./screens/Signup";
 import RequireAuth from "./components/RequireAuth";
 import Toast from "./components/Toast";
-import Product from "./pages/Product";
-import MyListings from "./pages/MyListings";
-import AddListing from "./pages/AddListing";
-import EditListing from "./pages/EditListing";
-import Purchases from "./pages/Purchases";
-import Category from "./pages/Category";
+import Product from "./screens/Product";
+import MyListings from "./screens/MyListings";
+import AddListing from "./screens/AddListing";
+import EditListing from "./screens/EditListing";
+import Purchases from "./screens/Purchases";
+import Category from "./screens/Category";
 
 const App = () => {
   const [toast, setToast] = useState(null);
