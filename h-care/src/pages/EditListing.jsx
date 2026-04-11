@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Package, Upload, ArrowLeft, Plus, CheckCircle, Leaf } from 'lucide-react';
+import { Package, Link2, ArrowLeft, Plus, CheckCircle, Leaf } from 'lucide-react';
 import { ProductContext } from '../../context/ProductContext';
 
 const EditListing = () => {
@@ -8,7 +8,7 @@ const EditListing = () => {
   const { id } = useParams();
   const { getProductById, updateProduct, loading } = useContext(ProductContext);
   
-  const [imageData, setImageData] = useState(null);
+  const [imageUrl, setImageUrl] = useState('');
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Furniture');
   const [description, setDescription] = useState('');
@@ -33,7 +33,7 @@ const EditListing = () => {
     const fetchProduct = async () => {
       const product = await getProductById(id);
       if (product) {
-        setImageData(product.image);
+        setImageUrl(product.image || '');
         setTitle(product.product_title);
         setCategory(product.category);
         setDescription(product.description);
@@ -58,16 +58,6 @@ const EditListing = () => {
     
     fetchProduct();
   }, [id]);
-
-  const handleImage = (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setImageData(reader.result);
-    };
-    reader.readAsDataURL(f);
-  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -98,7 +88,7 @@ const EditListing = () => {
       manual_included: !!manualIncluded,
       working_condition_description: workingConditionDesc || '',
       status,
-      image: imageData || '',
+      image: imageUrl.trim(),
     };
 
     const result = await updateProduct(id, productData);
@@ -141,20 +131,26 @@ const EditListing = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="md:col-span-1">
                 <label className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                  <Upload size={16} />
+                  <Link2 size={16} />
                   Product Image
                 </label>
                 <div className="w-full h-48 bg-gradient-to-br from-gray-50 to-gray-100 border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center mb-3">
-                  {imageData ? (
-                    <img src={imageData} alt="preview" className="max-h-44 object-contain rounded-lg" />
+                  {imageUrl ? (
+                    <img src={imageUrl} alt="preview" className="max-h-44 object-contain rounded-lg" />
                   ) : (
                     <div className="text-center text-gray-400">
                       <Package size={48} className="mx-auto mb-2 opacity-40" />
-                      <div className="text-sm">No image selected</div>
+                      <div className="text-sm">No image link added</div>
                     </div>
                   )}
                 </div>
-                <input type="file" accept="image/*" onChange={handleImage} className="text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 file:cursor-pointer" />
+                <input
+                  type="url"
+                  value={imageUrl}
+                  onChange={e=>setImageUrl(e.target.value)}
+                  placeholder="https://example.com/image.jpg"
+                  className="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-emerald-500 focus:outline-none transition-colors text-gray-800"
+                />
               </div>
 
               <div className="md:col-span-2 space-y-4">
