@@ -67,10 +67,26 @@ export const updateProfile = async(req, res)=>{
     try{
         const {display_name, profilePic} = req.body;
         const userId = req.user._id;
+
+        const updates = {};
+        if (typeof display_name === 'string') {
+            const trimmedName = display_name.trim();
+            if (!trimmedName) {
+                return res.json({success: false, message: "Display name cannot be empty"});
+            }
+            updates.display_name = trimmedName;
+        }
+        if (typeof profilePic !== 'undefined') {
+            updates.profilePic = profilePic;
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.json({success: false, message: "No profile changes provided"});
+        }
         
         const updatedUser = await User.findByIdAndUpdate(
             userId,
-            {display_name, profilePic},
+            updates,
             {new: true}
         );
         

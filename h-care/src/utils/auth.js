@@ -1,13 +1,19 @@
-// Backend API configuration
-const API_URL = 'http://localhost:8000/api/auth';
+// Use same-origin proxy path in Next.js to avoid browser CORS/host mismatches.
+const API_URL = '/api/auth';
 const TOKEN_KEY = 'token';
+const isBrowser = typeof window !== 'undefined';
+
+function emitToast(message, type = 'success') {
+  if (!isBrowser) return;
+  window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message, type } }));
+}
 
 // Signup function - calls backend API
 export async function signup({ email, display_name, password, confirm_password }) {
   try {
     // Basic validation
     if (password !== confirm_password) {
-      window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: 'Passwords do not match', type: 'error' } }));
+      emitToast('Passwords do not match', 'error');
       return { success: false, error: 'Passwords do not match' };
     }
 
@@ -23,16 +29,16 @@ export async function signup({ email, display_name, password, confirm_password }
 
     if (response.ok && data.success) {
       // Only store token, user data will be fetched from backend
-      localStorage.setItem(TOKEN_KEY, data.token);
-      window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: 'Account created successfully!', type: 'success' } }));
+      if (isBrowser) localStorage.setItem(TOKEN_KEY, data.token);
+      emitToast('Account created successfully!', 'success');
       return { success: true };
     } else {
-      window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: data.error || 'Signup failed', type: 'error' } }));
+      emitToast(data.error || 'Signup failed', 'error');
       return { success: false, error: data.error || 'Signup failed' };
     }
   } catch (error) {
     console.error('Signup error:', error);
-    window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: 'Connection error. Please check if the server is running.', type: 'error' } }));
+    emitToast('Connection error. Please check if the server is running.', 'error');
     return { success: false, error: 'Connection error. Please check if the server is running.' };
   }
 }
@@ -52,28 +58,28 @@ export async function login({ email, password }) {
 
     if (response.ok && data.success) {
       // Only store token, user data will be fetched from backend
-      localStorage.setItem(TOKEN_KEY, data.token);
-      window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: 'Welcome back!', type: 'success' } }));
+      if (isBrowser) localStorage.setItem(TOKEN_KEY, data.token);
+      emitToast('Welcome back!', 'success');
       return { success: true };
     } else {
-      window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: data.error || 'Login failed', type: 'error' } }));
+      emitToast(data.error || 'Login failed', 'error');
       return { success: false, error: data.error || 'Login failed' };
     }
   } catch (error) {
     console.error('Login error:', error);
-    window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: 'Connection error. Please check if the server is running.', type: 'error' } }));
+    emitToast('Connection error. Please check if the server is running.', 'error');
     return { success: false, error: 'Connection error. Please check if the server is running.' };
   }
 }
 
 export function logout() {
-  localStorage.removeItem(TOKEN_KEY);
+  if (isBrowser) localStorage.removeItem(TOKEN_KEY);
 }
 
 // Fetch current user from backend API (MongoDB)
 export async function currentUser() {
   try {
-    const token = localStorage.getItem(TOKEN_KEY);
+    const token = isBrowser ? localStorage.getItem(TOKEN_KEY) : null;
     
     if (!token) return null;
 
@@ -93,7 +99,7 @@ export async function currentUser() {
     
     // If token is invalid (401), clear it
     if (response.status === 401 || !data.success) {
-      localStorage.removeItem(TOKEN_KEY);
+      if (isBrowser) localStorage.removeItem(TOKEN_KEY);
     }
     
     return null;
@@ -105,5 +111,5 @@ export async function currentUser() {
 
 // Check if user is authenticated (token exists)
 export function isAuthenticated() {
-  return !!localStorage.getItem(TOKEN_KEY);
+  return isBrowser ? !!localStorage.getItem(TOKEN_KEY) : false;
 }
