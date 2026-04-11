@@ -1,15 +1,29 @@
 // Category images mapping
 export const CATEGORY_IMAGES = {
-  Furniture: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&h=400&fit=crop',
-  Clothes: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=500&h=400&fit=crop',
-  Electronics: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&h=400&fit=crop',
-  Beddings: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=500&h=400&fit=crop',
-  Wearables: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&h=400&fit=crop',
-  'Home Decor': 'https://images.unsplash.com/photo-1578500494198-246f612d03b3?w=500&h=400&fit=crop',
-  'Study Material': 'https://images.unsplash.com/photo-150784272343-583f20270319?w=500&h=400&fit=crop',
-  'Kitchen Appliances': 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=500&h=400&fit=crop',
+  Furniture: 'https://images.pexels.com/photos/1350789/pexels-photo-1350789.jpeg?auto=compress&cs=tinysrgb&w=500&h=400&dpr=1',
+  Clothes: 'https://images.pexels.com/photos/8532616/pexels-photo-8532616.jpeg?auto=compress&cs=tinysrgb&w=500&h=400&dpr=1',
+  Electronics: 'https://images.pexels.com/photos/3394650/pexels-photo-3394650.jpeg?auto=compress&cs=tinysrgb&w=500&h=400&dpr=1',
+  Beddings: 'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=500&h=400&dpr=1',
+  Wearables: 'https://images.pexels.com/photos/437037/pexels-photo-437037.jpeg?auto=compress&cs=tinysrgb&w=500&h=400&dpr=1',
+  'Home Decor': 'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=500&h=400&dpr=1',
+  'Study Material': 'https://images.pexels.com/photos/159711/books-bookstore-book-reading-159711.jpeg?auto=compress&cs=tinysrgb&w=500&h=400&dpr=1',
+  'Kitchen Appliances': 'https://images.pexels.com/photos/4686822/pexels-photo-4686822.jpeg?auto=compress&cs=tinysrgb&w=500&h=400&dpr=1',
 };
 
 export const getCategoryImage = (category) => {
-  return CATEGORY_IMAGES[category] || 'https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=500&h=400&fit=crop';
+  const normalized = String(category || '').trim().toLowerCase().replace(/_/g, ' ');
+
+  const keyByNormalizedName = {
+    furniture: 'Furniture',
+    clothes: 'Clothes',
+    electronics: 'Electronics',
+    beddings: 'Beddings',
+    wearables: 'Wearables',
+    'home decor': 'Home Decor',
+    'study material': 'Study Material',
+    'kitchen appliances': 'Kitchen Appliances',
+  };
+
+  const key = CATEGORY_IMAGES[category] ? category : keyByNormalizedName[normalized];
+  return CATEGORY_IMAGES[key] || 'https://images.pexels.com/photos/356056/pexels-photo-356056.jpeg?auto=compress&cs=tinysrgb&w=500&h=400&dpr=1';
 };
