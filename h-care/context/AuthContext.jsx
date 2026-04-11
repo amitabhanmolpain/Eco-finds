@@ -1,15 +1,20 @@
+"use client";
+
 import { createContext, useState, useEffect } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { currentUser } from "../src/utils/auth";
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL;
+const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 axios.defaults.baseURL = backendUrl;
 
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [token, setToken] = useState(() => {
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem("token");
+  });
   const [authUser, setAuthUser] = useState(null);
 
   // Check if user is authenticated
@@ -54,13 +59,16 @@ export const AuthProvider = ({ children }) => {
       const { data } = await axios.put("/api/auth/update-profile", body);
 
       if (data.success) {
-        setAuthUser(data.user);
+        setAuthUser(data.userData || data.user || null);
         toast.success("Profile updated successfully");
+        return true;
       } else {
         toast.error(data.message || "Failed to update profile");
+        return false;
       }
     } catch (error) {
       toast.error(error.message);
+      return false;
     }
   };
 

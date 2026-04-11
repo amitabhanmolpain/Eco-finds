@@ -1,21 +1,44 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { User, ArrowLeft, Edit, Settings, FileText, Package, LogOut } from 'lucide-react';
 import { currentUser, logout } from '../utils/auth';
+import { AuthContext } from '../../context/AuthContext';
 
 const Profile = () => {
   const [user, setUser] = useState(null);
+  const [editingName, setEditingName] = useState(false);
+  const [displayName, setDisplayName] = useState('');
+  const [savingName, setSavingName] = useState(false);
   const navigate = useNavigate();
+  const { updateProfile } = useContext(AuthContext);
 
   useEffect(() => {
     const fetchUser = async () => {
       const userData = await currentUser();
       if (userData) {
         setUser(userData);
+        setDisplayName(userData.display_name || userData.username || '');
       }
     };
     fetchUser();
   }, []);
+
+  const handleSaveName = async () => {
+    const trimmed = displayName.trim();
+    if (!trimmed) {
+      window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: 'Display name cannot be empty', type: 'error' } }));
+      return;
+    }
+
+    setSavingName(true);
+    const ok = await updateProfile({ display_name: trimmed });
+    if (ok) {
+      const updated = await currentUser();
+      if (updated) setUser(updated);
+      setEditingName(false);
+    }
+    setSavingName(false);
+  };
 
   const handleLogout = () => {
     logout();
@@ -43,13 +66,51 @@ const Profile = () => {
               <User size={64} className="text-white" />
             </div>
             <div className="flex-1">
-              <h2 className="text-2xl font-bold mb-1">{user?.display_name || user?.username || 'User'}</h2>
+              {editingName ? (
+                <div className="mb-3 max-w-md">
+                  <label className="block text-sm text-gray-300 mb-2">Display Name</label>
+                  <input
+                    type="text"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    className="w-full p-3 rounded-lg bg-gray-900/50 border border-gray-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all text-white"
+                    maxLength={50}
+                  />
+                </div>
+              ) : (
+                <h2 className="text-2xl font-bold mb-1">{user?.display_name || user?.username || 'User'}</h2>
+              )}
               <p className="text-emerald-400 mb-4">{user?.email || 'user@example.com'}</p>
               <div className="flex gap-3 flex-wrap">
-                <button className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center gap-2">
-                  <Edit size={16} />
-                  Edit Profile
-                </button>
+                {editingName ? (
+                  <>
+                    <button
+                      onClick={handleSaveName}
+                      disabled={savingName}
+                      className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Edit size={16} />
+                      {savingName ? 'Saving...' : 'Save Name'}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEditingName(false);
+                        setDisplayName(user?.display_name || user?.username || '');
+                      }}
+                      className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-semibold transition-all flex items-center gap-2"
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    onClick={() => setEditingName(true)}
+                    className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center gap-2"
+                  >
+                    <Edit size={16} />
+                    Edit Profile
+                  </button>
+                )}
                 <button className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-semibold transition-all flex items-center gap-2">
                   <Settings size={16} />
                   Settings

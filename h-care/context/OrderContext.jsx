@@ -1,3 +1,5 @@
+"use client";
+
 import React, { createContext, useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
@@ -9,7 +11,7 @@ export const OrderProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [currentOrder, setCurrentOrder] = useState(null);
 
-  const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
+  const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
   // Create a new order
   const createOrder = async (cartItems, address, totalAmount) => {
