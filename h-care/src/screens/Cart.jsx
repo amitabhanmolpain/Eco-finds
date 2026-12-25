@@ -18,6 +18,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { FadeIn, EASE_EDITORIAL } from '../components/MotionPrimitives';
 import { OrderContext } from '../../context/OrderContext';
+import { isAuthenticated } from '../utils/auth';
 
 const CART_KEY = 'hc_cart';
 
@@ -87,6 +88,16 @@ const Cart = () => {
 
   const handleCheckout = async () => {
     if (items.length === 0) return;
+
+    if (!isAuthenticated()) {
+      window.dispatchEvent(
+        new CustomEvent('hc_toast', {
+          detail: { message: 'Please sign in to place your order', type: 'info' },
+        })
+      );
+      navigate('/login');
+      return;
+    }
 
     if (!showAddressForm) {
       setShowAddressForm(true);

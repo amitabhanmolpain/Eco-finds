@@ -127,14 +127,22 @@ const Signup = () => {
           transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
           className="w-full max-w-md"
         >
-          <div className="lg:hidden mb-6">
+          <div className="lg:hidden mb-6 flex items-center justify-between">
             <BrandLogo size="lg" />
+            <Link to="/home" className="text-xs font-bold text-[#0D6848] hover:text-[#0B1F18] no-underline">
+              Explore Home →
+            </Link>
           </div>
 
           <div className="mb-7">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-[#0D6848] mb-2">
-              <Sprout size={14} />
-              Join The Community
+            <div className="flex items-center justify-between mb-2">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-[#0D6848]">
+                <Sprout size={14} />
+                Join The Community
+              </div>
+              <Link to="/home" className="hidden lg:inline text-xs font-bold text-[#64756D] hover:text-[#0D6848] no-underline transition-colors">
+                Browse Home →
+              </Link>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1F18] mb-2">
               Create your{' '}

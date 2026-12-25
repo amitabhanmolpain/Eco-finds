@@ -18,6 +18,7 @@ import {
 import products from '../constants/products';
 import { BrandLogo, ScrollProgressBar } from './MotionPrimitives';
 import { loadWishlist } from '../utils/wishlist';
+import { isAuthenticated } from '../utils/auth';
 
 const LISTINGS_KEY = 'hc_listings';
 
@@ -57,6 +58,11 @@ const Navbar = () => {
     }
   });
   const [wishlistCount, setWishlistCount] = useState(() => loadWishlist().length);
+  const [signedIn, setSignedIn] = useState(() => isAuthenticated());
+
+  useEffect(() => {
+    setSignedIn(isAuthenticated());
+  }, [location.pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -347,14 +353,24 @@ const Navbar = () => {
               </AnimatePresence>
             </Link>
 
-            {/* Profile */}
-            <Link
-              to="/profile"
-              aria-label="My profile"
-              className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0D6848] to-[#1CA26F] text-white flex items-center justify-center shadow-sm hover:shadow-md hover:scale-105 transition-all no-underline"
-            >
-              <User size={18} />
-            </Link>
+            {/* Profile or Sign In */}
+            {signedIn ? (
+              <Link
+                to="/profile"
+                aria-label="My profile"
+                className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0D6848] to-[#1CA26F] text-white flex items-center justify-center shadow-sm hover:shadow-md hover:scale-105 transition-all no-underline"
+              >
+                <User size={18} />
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white border border-[#DDD6C8] text-[#0B1F18] hover:border-[#108259] hover:text-[#0D6848] text-xs font-bold transition-all no-underline shadow-sm"
+              >
+                <User size={15} />
+                Sign In
+              </Link>
+            )}
 
             {/* Mobile Hamburger */}
             <button
@@ -452,6 +468,13 @@ const Navbar = () => {
               >
                 <ShoppingCart size={18} />
                 Shopping Bag ({cartCount})
+              </Link>
+              <Link
+                to={signedIn ? '/profile' : '/login'}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-[#0D6848] hover:bg-white no-underline"
+              >
+                <User size={18} />
+                {signedIn ? 'My Profile' : 'Sign In / Join'}
               </Link>
             </div>
           </motion.div>

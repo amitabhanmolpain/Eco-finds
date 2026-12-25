@@ -36,19 +36,23 @@ const AnimatedRoutes = () => {
         <Route path="/signup" element={<PageTransition><Signup /></PageTransition>} />
         <Route
           path="/home"
-          element={<RequireAuth><PageTransition><Landing /></PageTransition></RequireAuth>}
+          element={<PageTransition><Landing /></PageTransition>}
         />
         <Route
           path="/"
-          element={<RequireAuth><PageTransition><Landing /></PageTransition></RequireAuth>}
+          element={<PageTransition><Landing /></PageTransition>}
         />
         <Route
           path="/product/:id"
-          element={<RequireAuth><PageTransition><Product /></PageTransition></RequireAuth>}
+          element={<PageTransition><Product /></PageTransition>}
         />
         <Route
           path="/category/:name"
-          element={<RequireAuth><PageTransition><Category /></PageTransition></RequireAuth>}
+          element={<PageTransition><Category /></PageTransition>}
+        />
+        <Route
+          path="/cart"
+          element={<PageTransition><Cart /></PageTransition>}
         />
         <Route
           path="/my-listings"
@@ -65,10 +69,6 @@ const AnimatedRoutes = () => {
         <Route
           path="/purchases"
           element={<RequireAuth><PageTransition><Purchases /></PageTransition></RequireAuth>}
-        />
-        <Route
-          path="/cart"
-          element={<RequireAuth><PageTransition><Cart /></PageTransition></RequireAuth>}
         />
         <Route
           path="/profile"
