@@ -160,7 +160,7 @@ const Cart = () => {
                 <span className="px-3 py-1.5 rounded-full bg-[#0B1F18] text-white">1. Bag</span>
                 <span className="w-5 h-px bg-[#CFC7B8]" />
                 <span
-                  className={`px-3 py-1.5 rounded-full transition-colors ${
+                  className={`px-3 py-1.5 rounded-full ${
                     showAddressForm ? 'bg-[#0B1F18] text-white' : 'bg-[#EFECE5] text-[#78877F]'
                   }`}
                 >
@@ -184,7 +184,7 @@ const Cart = () => {
             </p>
             <Link
               to="/home"
-              className="btn-shimmer inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-sm font-bold no-underline shadow-lg transition-colors"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-sm font-bold no-underline shadow-lg"
             >
               <Leaf size={17} />
               Explore Marketplace
@@ -240,7 +240,7 @@ const Cart = () => {
                       <button
                         type="button"
                         onClick={() => removeItem(i)}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8C9992] hover:text-rose-600 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8C9992] hover:text-rose-600"
                       >
                         <Trash2 size={14} />
                         Remove
@@ -366,7 +366,7 @@ const Cart = () => {
                   type="button"
                   onClick={handleCheckout}
                   disabled={loading}
-                  className="btn-shimmer w-full py-4 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-50"
+                  className="w-full py-4 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
                 >
                   {loading ? (
                     'Placing Order…'
@@ -386,7 +386,7 @@ const Cart = () => {
                 <button
                   type="button"
                   onClick={clearCartLocal}
-                  className="w-full mt-3 py-2.5 text-xs font-bold text-[#8C9992] hover:text-rose-600 transition-colors"
+                  className="w-full mt-3 py-2.5 text-xs font-bold text-[#8C9992] hover:text-rose-600"
                 >
                   Clear Bag
                 </button>

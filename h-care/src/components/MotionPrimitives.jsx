@@ -35,7 +35,7 @@ export const BrandLogo = ({ size = 'md', dark = false }) => {
   return (
     <div className="inline-flex items-center gap-2.5 group select-none">
       <div
-        className={`${dim} rounded-xl bg-gradient-to-br from-[#0D6848] via-[#108259] to-[#1CA26F] flex items-center justify-center shadow-sm transition-transform duration-150 group-hover:scale-105`}
+        className={`${dim} rounded-xl bg-gradient-to-br from-[#0D6848] via-[#108259] to-[#1CA26F] flex items-center justify-center shadow-sm`}
       >
         <svg viewBox="0 0 24 24" className="w-[56%] h-[56%] text-white" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
           <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />

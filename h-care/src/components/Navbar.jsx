@@ -152,14 +152,14 @@ const Navbar = () => {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+      className={`sticky top-0 z-50 w-full ${
         scrolled
           ? 'glass-nav-scrolled shadow-[0_10px_30px_-14px_rgba(11,31,24,0.12)] border-b border-[#E4DFD5]'
           : 'glass-nav border-b border-[#E4DFD5]/70'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className={`flex items-center justify-between gap-4 transition-all duration-300 ${scrolled ? 'h-16' : 'h-[72px]'}`}>
+        <div className={`flex items-center justify-between gap-4 ${scrolled ? 'h-16' : 'h-[72px]'}`}>
           {/* Brand Logo */}
           <Link to="/home" className="no-underline shrink-0">
             <BrandLogo />
@@ -173,7 +173,7 @@ const Navbar = () => {
                 <Link
                   key={link.to}
                   to={link.to}
-                  className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition-colors duration-150 no-underline ${
+                  className={`px-4 py-1.5 rounded-full text-[13px] font-semibold no-underline ${
                     active ? 'bg-[#0B1F18] text-white shadow-sm' : 'text-[#394B43] hover:text-[#0B1F18]'
                   }`}
                 >
@@ -187,7 +187,7 @@ const Navbar = () => {
           <div ref={searchRef} className="hidden md:block flex-1 max-w-sm lg:max-w-xs xl:max-w-sm relative">
             <form
               onSubmit={handleSearchSubmit}
-              className="flex items-center bg-white border border-[#DED8CC] rounded-full px-3.5 py-2 focus-within:border-[#108259] focus-within:ring-4 focus-within:ring-emerald-600/10 transition-all shadow-sm"
+              className="flex items-center bg-white border border-[#DED8CC] rounded-full px-3.5 py-2 focus-within:border-[#108259] focus-within:ring-4 focus-within:ring-emerald-600/10 shadow-sm"
             >
               <Search size={16} className="text-[#78877F] shrink-0 mr-2.5" />
               <input
@@ -207,7 +207,7 @@ const Navbar = () => {
                     setSearchQuery('');
                     setSearchResults([]);
                   }}
-                  className="text-[#8E9B94] hover:text-[#0B1F18] p-0.5 transition-colors"
+                  className="text-[#8E9B94] hover:text-[#0B1F18] p-0.5"
                 >
                   <X size={14} />
                 </button>
@@ -226,7 +226,7 @@ const Navbar = () => {
                       <div className="p-6 text-center">
                         <Package size={28} className="mx-auto text-[#BFC7BE] mb-2" />
                         <p className="text-sm font-semibold text-[#0B1F18]">No items found</p>
-                        <p className="text-xs text-[#6B7A72] mt-0.5">Try searching "desk", "shirt", or "books"</p>
+                        <p className="text-xs text-[#6B7A72] mt-0.5">Try searching"desk","shirt", or"books"</p>
                       </div>
                     ) : (
                       searchResults.slice(0, 7).map((product) => (
@@ -234,14 +234,14 @@ const Navbar = () => {
                           key={product._id || product.id}
                           to={`/product/${product._id || product.id}`}
                           onClick={() => setShowResults(false)}
-                          className="flex items-center gap-3.5 p-3 hover:bg-[#F7F5F0] transition-colors no-underline group"
+                          className="flex items-center gap-3.5 p-3 hover:bg-[#F7F5F0] no-underline group"
                         >
                           <div className="w-12 h-12 rounded-xl bg-[#EFECE5] overflow-hidden shrink-0">
                             {product.image ? (
                               <img
                                 src={product.image}
                                 alt={product.product_title || product.title}
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                className="w-full h-full object-cover"
                               />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center">
@@ -250,7 +250,7 @@ const Navbar = () => {
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-sm font-bold text-[#0B1F18] truncate group-hover:text-[#0D6848] transition-colors">
+                            <div className="text-sm font-bold text-[#0B1F18] truncate group-hover:text-[#0D6848]">
                               {product.product_title || product.title}
                             </div>
                             <div className="text-xs text-[#6B7A72] capitalize flex items-center gap-2 mt-0.5">
@@ -259,7 +259,7 @@ const Navbar = () => {
                               <span>{String(product.category || '').replace(/_/g, ' ')}</span>
                             </div>
                           </div>
-                          <ArrowRight size={14} className="text-[#9AA49E] group-hover:text-[#0D6848] group-hover:translate-x-0.5 transition-all shrink-0" />
+                          <ArrowRight size={14} className="text-[#9AA49E] group-hover:text-[#0D6848] shrink-0" />
                         </Link>
                       ))
                     )}
@@ -275,7 +275,7 @@ const Navbar = () => {
               type="button"
               onClick={() => setSearchOpenMobile((v) => !v)}
               aria-label="Toggle search"
-              className="md:hidden w-10 h-10 rounded-full bg-white border border-[#E4DFD5] flex items-center justify-center text-[#0B1F18] hover:border-[#108259] transition-colors"
+              className="md:hidden w-10 h-10 rounded-full bg-white border border-[#E4DFD5] flex items-center justify-center text-[#0B1F18] hover:border-[#108259]"
             >
               {searchOpenMobile ? <X size={18} /> : <Search size={18} />}
             </button>
@@ -292,7 +292,7 @@ const Navbar = () => {
                   if (el) el.scrollIntoView({ behavior: 'smooth' });
                 }
               }}
-              className="hidden sm:flex relative w-10 h-10 rounded-full bg-white border border-[#E4DFD5] items-center justify-center text-[#2B3D35] hover:text-[#D96B4C] hover:border-[#D96B4C]/40 transition-all no-underline shadow-sm"
+              className="hidden sm:flex relative w-10 h-10 rounded-full bg-white border border-[#E4DFD5] items-center justify-center text-[#2B3D35] hover:text-[#D96B4C] hover:border-[#D96B4C]/40 no-underline shadow-sm"
             >
               <Heart size={18} />
               {wishlistCount > 0 && (
@@ -306,7 +306,7 @@ const Navbar = () => {
             <Link
               to="/cart"
               aria-label="Shopping bag"
-              className="relative flex items-center gap-2 h-10 px-3 sm:px-3.5 rounded-full bg-[#0B1F18] text-white hover:bg-[#0D6848] transition-colors no-underline shadow-sm"
+              className="relative flex items-center gap-2 h-10 px-3 sm:px-3.5 rounded-full bg-[#0B1F18] text-white hover:bg-[#0D6848] no-underline shadow-sm"
             >
               <ShoppingBag size={17} />
               <span className="hidden sm:inline text-xs font-bold tracking-wide">Bag</span>
@@ -322,14 +322,14 @@ const Navbar = () => {
               <Link
                 to="/profile"
                 aria-label="My profile"
-                className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0D6848] to-[#1CA26F] text-white flex items-center justify-center shadow-sm hover:shadow-md hover:scale-105 transition-all no-underline"
+                className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0D6848] to-[#1CA26F] text-white flex items-center justify-center shadow-sm hover:shadow-md no-underline"
               >
                 <User size={18} />
               </Link>
             ) : (
               <Link
                 to="/login"
-                className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white border border-[#DDD6C8] text-[#0B1F18] hover:border-[#108259] hover:text-[#0D6848] text-xs font-bold transition-all no-underline shadow-sm"
+                className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white border border-[#DDD6C8] text-[#0B1F18] hover:border-[#108259] hover:text-[#0D6848] text-xs font-bold no-underline shadow-sm"
               >
                 <User size={15} />
                 Sign In
@@ -341,7 +341,7 @@ const Navbar = () => {
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Open menu"
-              className="lg:hidden w-10 h-10 rounded-full bg-white border border-[#E4DFD5] flex items-center justify-center text-[#0B1F18] hover:border-[#108259] transition-colors"
+              className="lg:hidden w-10 h-10 rounded-full bg-white border border-[#E4DFD5] flex items-center justify-center text-[#0B1F18] hover:border-[#108259]"
             >
               {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -400,7 +400,7 @@ const Navbar = () => {
                   <Link
                     key={link.to}
                     to={link.to}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold no-underline transition-colors ${
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold no-underline ${
                       active
                         ? 'bg-[#0B1F18] text-white'
                         : 'text-[#2B3D35] hover:bg-white'

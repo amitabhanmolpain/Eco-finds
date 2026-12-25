@@ -32,7 +32,7 @@ const Toast = ({ message, type = 'success', duration = 3000, onClose }) => {
           type="button"
           onClick={() => onClose && onClose()}
           aria-label="Close notification"
-          className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors shrink-0"
+          className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white shrink-0"
         >
           <X size={15} />
         </button>

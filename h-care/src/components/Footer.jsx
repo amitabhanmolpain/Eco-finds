@@ -70,7 +70,7 @@ const Footer = () => {
                 href="#top"
                 onClick={(e) => e.preventDefault()}
                 aria-label="Social link"
-                className="w-9 h-9 rounded-full bg-white/5 hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/40 flex items-center justify-center text-white/75 hover:text-[#7CD8B1] transition-all"
+                className="w-9 h-9 rounded-full bg-white/5 hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/40 flex items-center justify-center text-white/75 hover:text-[#7CD8B1]"
               >
                 <Icon size={16} />
               </a>
@@ -81,22 +81,22 @@ const Footer = () => {
         <div className="lg:col-span-2 space-y-3">
           <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-300/90">Shop</h4>
           <ul className="space-y-2.5 text-sm text-white/65">
-            <li><Link to="/category/Furniture" className="hover:text-white transition-colors no-underline text-inherit">Furniture</Link></li>
-            <li><Link to="/category/Electronics" className="hover:text-white transition-colors no-underline text-inherit">Electronics</Link></li>
-            <li><Link to="/category/Clothes" className="hover:text-white transition-colors no-underline text-inherit">Clothes</Link></li>
-            <li><Link to="/category/Study%20Material" className="hover:text-white transition-colors no-underline text-inherit">Study Material</Link></li>
-            <li><Link to="/category/Kitchen%20Appliances" className="hover:text-white transition-colors no-underline text-inherit">Kitchen</Link></li>
+            <li><Link to="/category/Furniture" className="hover:text-white no-underline text-inherit">Furniture</Link></li>
+            <li><Link to="/category/Electronics" className="hover:text-white no-underline text-inherit">Electronics</Link></li>
+            <li><Link to="/category/Clothes" className="hover:text-white no-underline text-inherit">Clothes</Link></li>
+            <li><Link to="/category/Study%20Material" className="hover:text-white no-underline text-inherit">Study Material</Link></li>
+            <li><Link to="/category/Kitchen%20Appliances" className="hover:text-white no-underline text-inherit">Kitchen</Link></li>
           </ul>
         </div>
 
         <div className="lg:col-span-2 space-y-3">
           <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-300/90">Account</h4>
           <ul className="space-y-2.5 text-sm text-white/65">
-            <li><Link to="/profile" className="hover:text-white transition-colors no-underline text-inherit">My Profile</Link></li>
-            <li><Link to="/add-listing" className="hover:text-white transition-colors no-underline text-inherit">Sell an Item</Link></li>
-            <li><Link to="/my-listings" className="hover:text-white transition-colors no-underline text-inherit">My Listings</Link></li>
-            <li><Link to="/purchases" className="hover:text-white transition-colors no-underline text-inherit">Order History</Link></li>
-            <li><Link to="/cart" className="hover:text-white transition-colors no-underline text-inherit">Shopping Bag</Link></li>
+            <li><Link to="/profile" className="hover:text-white no-underline text-inherit">My Profile</Link></li>
+            <li><Link to="/add-listing" className="hover:text-white no-underline text-inherit">Sell an Item</Link></li>
+            <li><Link to="/my-listings" className="hover:text-white no-underline text-inherit">My Listings</Link></li>
+            <li><Link to="/purchases" className="hover:text-white no-underline text-inherit">Order History</Link></li>
+            <li><Link to="/cart" className="hover:text-white no-underline text-inherit">Shopping Bag</Link></li>
           </ul>
         </div>
 
@@ -108,7 +108,7 @@ const Footer = () => {
           <p className="text-sm text-white/65 leading-relaxed">
             Get first dibs on curated move-out bundles, laptops, and dorm furniture before they sell out.
           </p>
-          <form onSubmit={handleSubscribe} className="flex items-center gap-2 p-1.5 rounded-full bg-white/8 border border-white/15 focus-within:border-emerald-400/60 transition-colors">
+          <form onSubmit={handleSubscribe} className="flex items-center gap-2 p-1.5 rounded-full bg-white/8 border border-white/15 focus-within:border-emerald-400/60">
             <input
               type="email"
               value={email}
@@ -119,7 +119,7 @@ const Footer = () => {
             />
             <button
               type="submit"
-              className="btn-shimmer shrink-0 px-5 py-2.5 rounded-full bg-[#1CA26F] hover:bg-[#42BE8C] text-[#071A14] font-bold text-xs tracking-wide flex items-center gap-1.5 transition-colors"
+              className="shrink-0 px-5 py-2.5 rounded-full bg-[#1CA26F] hover:bg-[#42BE8C] text-[#071A14] font-bold text-xs tracking-wide flex items-center gap-1.5"
             >
               Join
               <ArrowRight size={14} />
@@ -133,7 +133,7 @@ const Footer = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
           <div>© {new Date().getFullYear()} EcoFinds. Built for a sustainable campus future.</div>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/20 text-[#7CD8B1] font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#42BE8C] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#42BE8C]" />
             12,480+ kg CO₂ diverted this year
           </div>
         </div>

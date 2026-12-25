@@ -91,7 +91,7 @@ const Purchases = () => {
 
             <Link
               to="/home"
-              className="w-fit px-5 py-2.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-xs font-bold no-underline transition-colors"
+              className="w-fit px-5 py-2.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-xs font-bold no-underline"
             >
               Shop More Finds
             </Link>
@@ -148,7 +148,7 @@ const Purchases = () => {
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold shrink-0 transition-colors ${
+                className={`px-3.5 py-2 rounded-full text-xs font-bold shrink-0 ${
                   statusFilter === st
                     ? 'bg-[#0B1F18] text-white'
                     : 'bg-white border border-[#E4DFD5] text-[#52635B] hover:text-[#0B1F18]'
@@ -177,7 +177,7 @@ const Purchases = () => {
             </p>
             <Link
               to="/home"
-              className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-sm font-bold no-underline transition-colors"
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-sm font-bold no-underline"
             >
               Browse Marketplace
             </Link>
@@ -235,7 +235,7 @@ const Purchases = () => {
                               <React.Fragment key={st}>
                                 <div className="flex flex-col items-center gap-1">
                                   <div
-                                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${
+                                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${
                                       done ? 'bg-[#108259] text-white' : 'bg-[#EFECE5] text-[#8C9992]'
                                     }`}
                                   >
@@ -299,13 +299,13 @@ const Purchases = () => {
                       <button
                         type="button"
                         onClick={() => setExpandedOrder(isOpen ? null : order._id)}
-                        className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#0D6848] hover:text-[#0B1F18] transition-colors"
+                        className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#0D6848] hover:text-[#0B1F18]"
                       >
                         <MapPin size={14} />
                         {isOpen ? 'Hide' : 'Show'} Delivery Address
                         <ChevronDown
                           size={14}
-                          className={`transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                          className={`${isOpen ? 'rotate-180' : ''}`}
                         />
                       </button>
                     )}

@@ -62,7 +62,7 @@ const BannerCarousel = ({ interval = 5500 }) => {
       {slides.map((slide, i) => (
         <div
           key={slide.id}
-          className={`absolute inset-0 transition-opacity duration-300 ${
+          className={`absolute inset-0 ${
             i === index ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
           }`}
         >
@@ -86,7 +86,7 @@ const BannerCarousel = ({ interval = 5500 }) => {
               </p>
               <Link
                 to={slide.to}
-                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white text-[#0B1F18] hover:bg-[#D6F5E6] font-bold text-sm transition-colors no-underline shadow-md"
+                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white text-[#0B1F18] hover:bg-[#D6F5E6] font-bold text-sm no-underline shadow-md"
               >
                 {slide.cta}
                 <ArrowRight size={16} />
@@ -100,7 +100,7 @@ const BannerCarousel = ({ interval = 5500 }) => {
         type="button"
         onClick={prev}
         aria-label="Previous slide"
-        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-[#0B1F18] border border-white/25 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"
+        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-[#0B1F18] border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100"
       >
         <ChevronLeft size={20} />
       </button>
@@ -108,7 +108,7 @@ const BannerCarousel = ({ interval = 5500 }) => {
         type="button"
         onClick={next}
         aria-label="Next slide"
-        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-[#0B1F18] border border-white/25 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"
+        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-[#0B1F18] border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100"
       >
         <ChevronRight size={20} />
       </button>
@@ -120,7 +120,7 @@ const BannerCarousel = ({ interval = 5500 }) => {
             type="button"
             onClick={() => setIndex(i)}
             aria-label={`Go to slide ${i + 1}`}
-            className={`h-1.5 rounded-full transition-all duration-200 ${
+            className={`h-1.5 rounded-full ${
               i === index ? 'w-10 bg-[#7CD8B1]' : 'w-3 bg-white/35 hover:bg-white/60'
             }`}
           />

@@ -108,7 +108,7 @@ const Product = () => {
             </p>
             <Link
               to="/home"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B1F18] text-white text-sm font-bold no-underline hover:bg-[#0D6848] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B1F18] text-white text-sm font-bold no-underline hover:bg-[#0D6848]"
             >
               <ArrowLeft size={16} />
               Back to Marketplace
@@ -136,7 +136,7 @@ const Product = () => {
       localStorage.setItem('hc_cart', JSON.stringify(arr));
       window.dispatchEvent(new Event('hc_cart_updated'));
       window.dispatchEvent(
-        new CustomEvent('hc_toast', { detail: { message: `${title} added to bag`, type: 'success' } })
+        new CustomEvent('hc_toast', { detail: { message:`${title} added to bag`, type: 'success' } })
       );
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 1800);
@@ -172,12 +172,12 @@ const Product = () => {
     { label: 'Year', value: product.year || product.year_of_manufacture },
     { label: 'Color', value: product.color },
     { label: 'Material', value: product.material },
-    { label: 'Weight', value: product.weight ? `${product.weight} kg` : null },
+    { label: 'Weight', value: product.weight ?`${product.weight} kg` : null },
     {
       label: 'Dimensions',
       value:
         product.dimensions && (product.dimensions.length || product.dimensions.width)
-          ? `${product.dimensions.length} × ${product.dimensions.width} × ${product.dimensions.height} cm`
+          ?`${product.dimensions.length} × ${product.dimensions.width} × ${product.dimensions.height} cm`
           : null,
     },
     {
@@ -198,13 +198,13 @@ const Product = () => {
         {/* Breadcrumb */}
         <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#6B7A72]">
-            <Link to="/home" className="hover:text-[#0D6848] no-underline text-inherit transition-colors">
+            <Link to="/home" className="hover:text-[#0D6848] no-underline text-inherit">
               Home
             </Link>
             <ChevronRight size={13} />
             <Link
               to={`/category/${encodeURIComponent(categoryLabel)}`}
-              className="hover:text-[#0D6848] no-underline text-inherit capitalize transition-colors"
+              className="hover:text-[#0D6848] no-underline text-inherit capitalize"
             >
               {categoryLabel}
             </Link>
@@ -215,7 +215,7 @@ const Product = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B1F18] hover:text-[#0D6848] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B1F18] hover:text-[#0D6848]"
           >
             <ArrowLeft size={14} />
             Back
@@ -230,7 +230,7 @@ const Product = () => {
               <img
                 src={product.image || getCategoryImage(product.category)}
                 alt={title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-full object-cover"
               />
               {/* Floating Badges */}
               <div className="absolute top-5 left-5 flex flex-wrap items-center gap-2">
@@ -248,7 +248,7 @@ const Product = () => {
                 type="button"
                 onClick={handleToggleSave}
                 aria-label="Toggle wishlist"
-                className={`absolute top-5 right-5 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-colors ${
+                className={`absolute top-5 right-5 w-11 h-11 rounded-full flex items-center justify-center shadow-md ${
                   saved ? 'bg-[#D96B4C] text-white' : 'bg-white/90 text-[#0B1F18] hover:text-[#D96B4C]'
                 }`}
               >
@@ -342,7 +342,7 @@ const Product = () => {
                 <button
                   type="button"
                   onClick={addToCart}
-                  className={`btn-shimmer w-full py-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all duration-300 ${
+                  className={`w-full py-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 shadow-lg ${
                     justAdded
                       ? 'bg-[#108259] text-white'
                       : 'bg-[#0B1F18] hover:bg-[#0D6848] text-white'
@@ -364,14 +364,14 @@ const Product = () => {
                   <button
                     type="button"
                     onClick={handleBuyNow}
-                    className="py-3.5 rounded-full bg-[#EEFBF5] hover:bg-[#D6F5E6] text-[#0D6848] border border-emerald-200 font-bold text-sm transition-colors"
+                    className="py-3.5 rounded-full bg-[#EEFBF5] hover:bg-[#D6F5E6] text-[#0D6848] border border-emerald-200 font-bold text-sm"
                   >
                     Buy Now
                   </button>
                   <button
                     type="button"
                     onClick={handleToggleSave}
-                    className={`py-3.5 rounded-full font-bold text-sm border flex items-center justify-center gap-2 transition-colors ${
+                    className={`py-3.5 rounded-full font-bold text-sm border flex items-center justify-center gap-2 ${
                       saved
                         ? 'bg-[#D96B4C] border-[#D96B4C] text-white'
                         : 'bg-white border-[#DDD6C8] text-[#0B1F18] hover:border-[#D96B4C]/50 hover:text-[#D96B4C]'

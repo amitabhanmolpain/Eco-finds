@@ -271,11 +271,11 @@ const EditListing = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-shimmer px-8 py-3.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-50"
+                  className="px-8 py-3.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
                 >
                   {loading ? (
                     <>
-                      <Loader2 size={17} className="animate-spin" />
+                      <Loader2 size={17} className="" />
                       Saving…
                     </>
                   ) : (

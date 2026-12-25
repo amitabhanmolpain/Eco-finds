@@ -79,7 +79,7 @@ const MyListings = () => {
 
             <Link
               to="/add-listing"
-              className="btn-shimmer w-fit inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-sm font-bold no-underline shadow-lg transition-colors"
+              className="w-fit inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-sm font-bold no-underline shadow-lg"
             >
               <Plus size={17} />
               Add New Listing
@@ -146,7 +146,7 @@ const MyListings = () => {
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
+                className={`px-4 py-2 rounded-full text-xs font-bold ${
                   statusFilter === st
                     ? 'bg-[#0B1F18] text-white'
                     : 'bg-white border border-[#E4DFD5] text-[#52635B] hover:text-[#0B1F18]'
@@ -163,9 +163,9 @@ const MyListings = () => {
           {/* Add Card */}
           <Link
             to="/add-listing"
-            className="group min-h-[340px] rounded-[24px] border-2 border-dashed border-[#CFC7B7] hover:border-[#108259] bg-white/60 hover:bg-[#EEFBF5]/70 p-8 flex flex-col items-center justify-center text-center no-underline transition-all duration-300"
+            className="group min-h-[340px] rounded-[24px] border-2 border-dashed border-[#CFC7B7] hover:border-[#108259] bg-white/60 hover:bg-[#EEFBF5]/70 p-8 flex flex-col items-center justify-center text-center no-underline"
           >
-            <div className="w-16 h-16 rounded-2xl bg-[#0B1F18] group-hover:bg-[#108259] text-white flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110 group-hover:rotate-90 shadow-md">
+            <div className="w-16 h-16 rounded-2xl bg-[#0B1F18] group-hover:bg-[#108259] text-white flex items-center justify-center mb-4 shadow-md">
               <Plus size={28} />
             </div>
             <div className="text-lg font-extrabold text-[#0B1F18]">List Another Item</div>
@@ -210,7 +210,7 @@ const MyListings = () => {
                     type="button"
                     onClick={() => navigate(`/edit-listing/${l._id}`)}
                     disabled={loading}
-                    className="py-2.5 rounded-full bg-[#F7F5F0] hover:bg-[#0B1F18] text-[#0B1F18] hover:text-white border border-[#DDD6C8] hover:border-[#0B1F18] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                    className="py-2.5 rounded-full bg-[#F7F5F0] hover:bg-[#0B1F18] text-[#0B1F18] hover:text-white border border-[#DDD6C8] hover:border-[#0B1F18] text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
                   >
                     <Edit3 size={14} />
                     Edit
@@ -219,7 +219,7 @@ const MyListings = () => {
                     type="button"
                     onClick={() => setConfirmDeleteId(l._id)}
                     disabled={loading}
-                    className="py-2.5 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                    className="py-2.5 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
                   >
                     <Trash2 size={14} />
                     Delete

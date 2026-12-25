@@ -98,7 +98,7 @@ const Login = () => {
                 <Leaf size={13} />
                 Welcome Back
               </div>
-              <Link to="/home" className="hidden lg:inline text-xs font-bold text-[#64756D] hover:text-[#0D6848] no-underline transition-colors">
+              <Link to="/home" className="hidden lg:inline text-xs font-bold text-[#64756D] hover:text-[#0D6848] no-underline">
                 Browse Home →
               </Link>
             </div>
@@ -158,7 +158,7 @@ const Login = () => {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label="Toggle password visibility"
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8C9992] hover:text-[#0B1F18] transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8C9992] hover:text-[#0B1F18]"
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
@@ -168,11 +168,11 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="btn-shimmer w-full py-3.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm tracking-wide shadow-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
+              className="w-full py-3.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm tracking-wide shadow-lg disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
             >
               {loading ? (
                 <>
-                  <Loader2 size={17} className="animate-spin" />
+                  <Loader2 size={17} className="" />
                   Signing in…
                 </>
               ) : (
@@ -187,7 +187,7 @@ const Login = () => {
               New to EcoFinds?{' '}
               <Link
                 to="/signup"
-                className="text-[#0D6848] hover:text-[#0B1F18] font-bold transition-colors no-underline"
+                className="text-[#0D6848] hover:text-[#0B1F18] font-bold no-underline"
               >
                 Create an account
               </Link>

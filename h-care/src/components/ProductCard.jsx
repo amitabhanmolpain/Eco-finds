@@ -42,7 +42,7 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
         window.dispatchEvent(new Event('hc_cart_updated'));
         window.dispatchEvent(
           new CustomEvent('hc_toast', {
-            detail: { message: `${title} added to bag`, type: 'success' },
+            detail: { message:`${title} added to bag`, type: 'success' },
           })
         );
       } catch (err) {
@@ -61,7 +61,7 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
   };
 
   return (
-    <div className="group relative bg-white rounded-[20px] border border-[#E6E0D5] hover:border-[#CFC7B7] shadow-soft hover:shadow-elevated hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col h-full">
+    <div className="group relative bg-white rounded-[20px] border border-[#E6E0D5] hover:border-[#CFC7B7] shadow-soft hover:shadow-elevated overflow-hidden flex flex-col h-full">
       <Link to={`/product/${id}`} className="block no-underline text-inherit flex-1 flex flex-col">
         {/* Image frame */}
         <div className={`relative ${variant === 'compact' ? 'aspect-[4/3]' : 'aspect-[4/3.5]'} bg-[#F2EFE8] overflow-hidden`}>
@@ -69,7 +69,7 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
             src={product.image || getCategoryImage(product.category)}
             alt={title}
             loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="w-full h-full object-cover"
           />
 
           {/* Top badges */}
@@ -99,7 +99,7 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
             type="button"
             onClick={handleSave}
             aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-            className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-150 shadow-sm ${
+            className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center shadow-sm ${
               saved
                 ? 'bg-[#D96B4C] text-white'
                 : 'bg-white/95 text-[#2B3D35] hover:text-[#D96B4C]'
@@ -109,11 +109,11 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
           </button>
 
           {/* Quick Add bar */}
-          <div className="absolute inset-x-3 bottom-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          <div className="absolute inset-x-3 bottom-3 z-10 opacity-0 group-hover:opacity-100">
             <button
               type="button"
               onClick={handleAdd}
-              className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2 shadow-md transition-colors duration-150 ${
+              className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2 shadow-md ${
                 justAdded
                   ? 'bg-[#108259] text-white'
                   : 'bg-[#0B1F18]/95 text-white hover:bg-[#108259]'
@@ -149,7 +149,7 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
             </span>
           </div>
 
-          <h3 className="font-bold text-[15px] sm:text-base text-[#0B1F18] leading-snug mb-2 group-hover:text-[#0D6848] transition-colors line-clamp-1">
+          <h3 className="font-bold text-[15px] sm:text-base text-[#0B1F18] leading-snug mb-2 group-hover:text-[#0D6848] line-clamp-1">
             {title}
           </h3>
 
@@ -174,7 +174,7 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
               type="button"
               onClick={handleAdd}
               aria-label={`Add ${title} to bag`}
-              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors duration-150 border shrink-0 ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${
                 justAdded
                   ? 'bg-[#108259] border-[#108259] text-white'
                   : 'bg-[#F7F5F0] border-[#E4DFD5] text-[#0B1F18] hover:bg-[#0B1F18] hover:border-[#0B1F18] hover:text-white'

@@ -49,42 +49,6 @@ module.exports = {
         elevated: "0 20px 50px -15px rgba(11, 31, 24, 0.14), 0 4px 14px -2px rgba(11, 31, 24, 0.06)",
         glow: "0 0 40px -10px rgba(28, 162, 111, 0.35)",
       },
-      animation: {
-        borderSpin: "borderSpin 8s linear infinite",
-        shimmer: "shimmer 2.2s linear infinite",
-        float: "float 6s ease-in-out infinite",
-        "float-delayed": "float 7s ease-in-out 1.5s infinite",
-        marquee: "marquee-x 32s linear infinite",
-        "pulse-slow": "pulse 5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "blob": "blob 12s infinite",
-      },
-      keyframes: {
-        borderSpin: {
-          "0%": { backgroundPosition: "0% 50%" },
-          "100%": { backgroundPosition: "100% 50%" },
-        },
-        shimmer: {
-          from: { backgroundPosition: "-200% 0" },
-          to: { backgroundPosition: "200% 0" },
-        },
-        float: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-10px)" },
-        },
-        "marquee-x": {
-          "0%": { transform: "translateX(0%)" },
-          "100%": { transform: "translateX(-50%)" },
-        },
-        blob: {
-          "0%": { transform: "translate(0px, 0px) scale(1)" },
-          "33%": { transform: "translate(24px, -18px) scale(1.06)" },
-          "66%": { transform: "translate(-18px, 16px) scale(0.96)" },
-          "100%": { transform: "translate(0px, 0px) scale(1)" },
-        },
-      },
-      backgroundSize: {
-        "gradient-animation": "200% 200%",
-      },
     },
     screens: {
       xs: "480px",

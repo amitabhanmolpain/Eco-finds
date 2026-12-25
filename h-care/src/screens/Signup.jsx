@@ -129,7 +129,7 @@ const Signup = () => {
                 <Sprout size={14} />
                 Join The Community
               </div>
-              <Link to="/home" className="hidden lg:inline text-xs font-bold text-[#64756D] hover:text-[#0D6848] no-underline transition-colors">
+              <Link to="/home" className="hidden lg:inline text-xs font-bold text-[#64756D] hover:text-[#0D6848] no-underline">
                 Browse Home →
               </Link>
             </div>
@@ -218,7 +218,7 @@ const Signup = () => {
                     {[1, 2, 3, 4].map((lvl) => (
                       <div
                         key={lvl}
-                        className={`h-1 rounded-full transition-colors ${
+                        className={`h-1 rounded-full ${
                           lvl <= strength ? strengthColor : 'bg-[#EAE5DC]'
                         }`}
                       />
@@ -252,11 +252,11 @@ const Signup = () => {
             <button
               type="submit"
               disabled={loading}
-              className="btn-shimmer w-full py-3.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm tracking-wide shadow-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
+              className="w-full py-3.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm tracking-wide shadow-lg disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
             >
               {loading ? (
                 <>
-                  <Loader2 size={17} className="animate-spin" />
+                  <Loader2 size={17} className="" />
                   Creating account…
                 </>
               ) : (
@@ -271,7 +271,7 @@ const Signup = () => {
               Already have an account?{' '}
               <Link
                 to="/login"
-                className="text-[#0D6848] hover:text-[#0B1F18] font-bold transition-colors no-underline"
+                className="text-[#0D6848] hover:text-[#0B1F18] font-bold no-underline"
               >
                 Sign in here
               </Link>

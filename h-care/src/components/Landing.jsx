@@ -135,7 +135,7 @@ const LandingPage = () => {
       window.dispatchEvent(
         new CustomEvent('hc_toast', {
           detail: {
-            message: `${p.product_title || p.title} added to bag`,
+            message:`${p.product_title || p.title} added to bag`,
             type: 'success',
           },
         })
@@ -264,14 +264,14 @@ const LandingPage = () => {
                   <button
                     type="button"
                     onClick={scrollToCatalog}
-                    className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm tracking-wide shadow-elevated transition-colors"
+                    className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm tracking-wide shadow-elevated"
                   >
                     Explore Marketplace
                     <ArrowRight size={17} />
                   </button>
                   <Link
                     to="/add-listing"
-                    className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-white hover:bg-[#EFECE5] text-[#0B1F18] font-bold text-sm border border-[#DDD6C8] shadow-sm transition-colors no-underline"
+                    className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-white hover:bg-[#EFECE5] text-[#0B1F18] font-bold text-sm border border-[#DDD6C8] shadow-sm no-underline"
                   >
                     Start Selling
                     <ArrowUpRight size={17} className="text-[#0D6848]" />
@@ -323,7 +323,7 @@ const LandingPage = () => {
                     {heroFeaturedA && (
                       <Link
                         to={`/product/${heroFeaturedA.id}`}
-                        className="absolute left-5 right-5 bottom-5 glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 no-underline hover:bg-white transition-colors group"
+                        className="absolute left-5 right-5 bottom-5 glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 no-underline hover:bg-white group"
                       >
                         <div className="min-w-0">
                           <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0D6848]">
@@ -337,7 +337,7 @@ const LandingPage = () => {
                           <span className="text-base font-extrabold text-[#0B1F18] tabular-nums">
                             ₹{heroFeaturedA.price}
                           </span>
-                          <span className="w-8 h-8 rounded-full bg-[#0B1F18] text-white flex items-center justify-center group-hover:bg-[#108259] transition-colors">
+                          <span className="w-8 h-8 rounded-full bg-[#0B1F18] text-white flex items-center justify-center group-hover:bg-[#108259]">
                             <ArrowUpRight size={15} />
                           </span>
                         </div>
@@ -386,7 +386,7 @@ const LandingPage = () => {
                     </div>
                     <div className="h-1.5 rounded-full bg-white/15 overflow-hidden mb-2.5">
                       <div
-                        style={{ width: `${tierProgress}%` }}
+                        style={{ width:`${tierProgress}%` }}
                         className="h-full rounded-full bg-gradient-to-r from-[#42BE8C] to-[#B0EAD0]"
                       />
                     </div>
@@ -413,7 +413,7 @@ const LandingPage = () => {
               const Icon = stat.icon;
               return (
                 <FadeIn key={stat.label} delay={i * 0.06}>
-                  <div className="bg-white rounded-2xl border border-[#E6E0D5] p-5 shadow-soft hover:shadow-elevated transition-shadow flex items-center gap-4">
+                  <div className="bg-white rounded-2xl border border-[#E6E0D5] p-5 shadow-soft hover:shadow-elevated flex items-center gap-4">
                     <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${stat.color}`}>
                       <Icon size={20} />
                     </div>
@@ -450,7 +450,7 @@ const LandingPage = () => {
                   setShowSavedOnly(false);
                   scrollToCatalog();
                 }}
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B1F18] hover:text-[#0D6848] transition-colors self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B1F18] hover:text-[#0D6848] self-start sm:self-auto"
               >
                 View all items
                 <ArrowRight size={15} />
@@ -463,16 +463,16 @@ const LandingPage = () => {
               <StaggerItem key={cat.id}>
                 <Link
                   to={`/category/${encodeURIComponent(cat.name)}`}
-                  className="group relative block rounded-2xl overflow-hidden aspect-[4/4.6] bg-[#0B1F18] no-underline shadow-soft hover:shadow-elevated transition-all duration-300 hover:-translate-y-1 border border-[#E6E0D5]"
+                  className="group relative block rounded-2xl overflow-hidden aspect-[4/4.6] bg-[#0B1F18] no-underline shadow-soft hover:shadow-elevated border border-[#E6E0D5]"
                 >
                   <img
                     src={cat.image}
                     alt={cat.name}
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#071A14]/90 via-[#071A14]/25 to-transparent" />
-                  <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/25 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                  <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/25 flex items-center justify-center text-white opacity-0 group-hover:opacity-100">
                     <ArrowUpRight size={13} />
                   </div>
                   <div className="absolute inset-x-3 bottom-3">
@@ -480,7 +480,7 @@ const LandingPage = () => {
                       {cat.name}
                     </div>
                     <div className="text-[10px] font-medium text-[#B0EAD0] mt-0.5 tabular-nums">
-                      {cat.count > 0 ? `${cat.count} items` : 'Explore'}
+                      {cat.count > 0 ?`${cat.count} items` : 'Explore'}
                     </div>
                   </div>
                 </Link>
@@ -506,7 +506,7 @@ const LandingPage = () => {
               <button
                 type="button"
                 onClick={scrollToCatalog}
-                className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold text-[#0B1F18] hover:text-[#0D6848] transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold text-[#0B1F18] hover:text-[#0D6848]"
               >
                 See full catalog
                 <ArrowRight size={15} />
@@ -552,7 +552,7 @@ const LandingPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowSavedOnly((v) => !v)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold border transition-all ${
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold border ${
                     showSavedOnly
                       ? 'bg-[#D96B4C] border-[#D96B4C] text-white shadow-sm'
                       : 'bg-white border-[#DDD6C8] text-[#2B3D35] hover:border-[#D96B4C]/50'
@@ -581,7 +581,7 @@ const LandingPage = () => {
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   aria-label="Sort products"
-                  className="px-4 py-2.5 rounded-full bg-white border border-[#DDD6C8] text-xs font-semibold text-[#2B3D35] outline-none cursor-pointer hover:border-[#108259] transition-colors"
+                  className="px-4 py-2.5 rounded-full bg-white border border-[#DDD6C8] text-xs font-semibold text-[#2B3D35] outline-none cursor-pointer hover:border-[#108259]"
                 >
                   <option value="featured">Sort: Featured</option>
                   <option value="price_asc">Price: Low to High</option>
@@ -604,7 +604,7 @@ const LandingPage = () => {
                       setActiveCategory(tab);
                       setVisibleCount(12);
                     }}
-                    className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold transition-colors duration-150 ${
+                    className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold ${
                       active
                         ? 'bg-[#0B1F18] text-white shadow-sm'
                         : 'text-[#44564E] hover:text-[#0B1F18] bg-white border border-[#E4DFD5]'
@@ -640,7 +640,7 @@ const LandingPage = () => {
                   setActiveCategory('All');
                   setActiveCondition('All');
                 }}
-                className="px-6 py-2.5 rounded-full bg-[#0B1F18] text-white text-sm font-bold hover:bg-[#0D6848] transition-colors"
+                className="px-6 py-2.5 rounded-full bg-[#0B1F18] text-white text-sm font-bold hover:bg-[#0D6848]"
               >
                 Show All Items
               </button>
@@ -658,7 +658,7 @@ const LandingPage = () => {
               <button
                 type="button"
                 onClick={() => setVisibleCount((c) => c + 12)}
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#0B1F18] text-[#0B1F18] hover:text-white border border-[#CFC7B7] font-bold text-sm shadow-soft transition-all duration-300"
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#0B1F18] text-[#0B1F18] hover:text-white border border-[#CFC7B7] font-bold text-sm shadow-soft"
               >
                 Load More Items ({filteredProducts.length - visibleCount} remaining)
                 <ArrowRight size={15} />
@@ -706,10 +706,10 @@ const LandingPage = () => {
               return (
                 <StaggerItem key={item.step}>
                   <div className="eco-card p-8 h-full relative overflow-hidden group">
-                    <span className="font-mono text-5xl font-bold text-[#EFECE5] group-hover:text-emerald-100 transition-colors absolute top-5 right-6 select-none">
+                    <span className="font-mono text-5xl font-bold text-[#EFECE5] group-hover:text-emerald-100 absolute top-5 right-6 select-none">
                       {item.step}
                     </span>
-                    <div className="w-12 h-12 rounded-2xl bg-[#EEFBF5] border border-emerald-200/70 flex items-center justify-center text-[#0D6848] mb-6 relative z-10 group-hover:scale-110 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-[#EEFBF5] border border-emerald-200/70 flex items-center justify-center text-[#0D6848] mb-6 relative z-10">
                       <Icon size={22} />
                     </div>
                     <h3 className="text-xl font-extrabold text-[#0B1F18] mb-2.5 relative z-10">
@@ -730,7 +730,7 @@ const LandingPage = () => {
           <div className="grid md:grid-cols-2 gap-6">
             <FadeIn>
               <div className="relative h-full overflow-hidden rounded-[28px] forest-mesh p-8 sm:p-10 text-white shadow-elevated group">
-                <div className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl group-hover:scale-110 transition-transform duration-700" />
+                <div className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#7CD8B1] text-xs font-bold w-fit mb-6">
                     <Users size={13} />
@@ -753,7 +753,7 @@ const LandingPage = () => {
                   </ul>
                   <Link
                     to="/signup"
-                    className="btn-shimmer mt-auto w-fit inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#0B1F18] hover:bg-[#D6F5E6] font-bold text-sm transition-colors no-underline shadow-lg"
+                    className="mt-auto w-fit inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#0B1F18] hover:bg-[#D6F5E6] font-bold text-sm no-underline shadow-lg"
                   >
                     Create Free Account
                     <ArrowRight size={16} />
@@ -764,7 +764,7 @@ const LandingPage = () => {
 
             <FadeIn delay={0.1}>
               <div className="relative h-full overflow-hidden rounded-[28px] bg-[#EFECE5] border border-[#DFD8CB] p-8 sm:p-10 text-[#0B1F18] shadow-soft group">
-                <div className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#D96B4C]/15 blur-3xl group-hover:scale-110 transition-transform duration-700" />
+                <div className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#D96B4C]/15 blur-3xl" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D96B4C]/12 border border-[#D96B4C]/25 text-[#C25537] text-xs font-bold w-fit mb-6">
                     <TrendingUp size={13} />
@@ -787,7 +787,7 @@ const LandingPage = () => {
                   </ul>
                   <Link
                     to="/add-listing"
-                    className="btn-shimmer mt-auto w-fit inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#0B1F18] text-white hover:bg-[#0D6848] font-bold text-sm transition-colors no-underline shadow-lg"
+                    className="mt-auto w-fit inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#0B1F18] text-white hover:bg-[#0D6848] font-bold text-sm no-underline shadow-lg"
                   >
                     List Your First Item
                     <ArrowRight size={16} />

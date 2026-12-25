@@ -21,11 +21,10 @@ body {
   background-color: var(--bg-cream);
   color: var(--ink);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  scroll-behavior: smooth;
   overflow-x: hidden;
 }
 
-/* Custom sleek scrollbar */
+/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -53,7 +52,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Refined crisp surfaces (no heavy backdrop blur repaints) */
+/* Static crisp surfaces */
 .glass-nav {
   background: rgba(247, 245, 240, 0.96);
 }
@@ -72,7 +71,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* Subtle organic grain overlay */
+/* Subtle dot pattern */
 .noise-overlay {
   background-image: radial-gradient(rgba(11, 31, 24, 0.035) 1px, transparent 0);
   background-size: 22px 22px;
@@ -95,68 +94,12 @@ body {
     linear-gradient(145deg, #071A14 0%, #0D2B21 55%, #071A14 100%);
 }
 
-/* Shimmer sweep button effect */
-.btn-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-120%) skewX(-18deg);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.24),
-    transparent
-  );
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.btn-shimmer:hover::after {
-  transform: translateX(120%) skewX(-18deg);
-}
-
-/* Skeleton shimmer */
+/* Static skeleton placeholder */
 .skeleton {
-  background: linear-gradient(90deg, #EAE5DC 25%, #F5F2EC 50%, #EAE5DC 75%);
-  background-size: 200% 100%;
-  animation: shimmer-bg 1.6s ease-in-out infinite;
+  background: #EAE5DC;
 }
 
-@keyframes shimmer-bg {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-/* Infinite marquee */
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-x 32s linear infinite;
-}
-
-.marquee-wrapper:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes marquee-x {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-/* Hide horizontal scrollbar nicely */
+/* Hide horizontal scrollbar */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -165,7 +108,7 @@ body {
   scrollbar-width: none;
 }
 
-/* Gradient text helper */
+/* Gradient text helpers */
 .text-gradient-eco {
   background: linear-gradient(135deg, #0D6848 0%, #1CA26F 55%, #0B291F 100%);
   -webkit-background-clip: text;
@@ -180,7 +123,7 @@ body {
   background-clip: text;
 }
 
-/* Form input polish */
+/* Form input styling */
 .eco-input {
   width: 100%;
   background: #FFFFFF;
@@ -189,7 +132,6 @@ body {
   padding: 0.78rem 1rem;
   color: #0B1F18;
   font-size: 0.94rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   outline: none;
 }
 
@@ -203,24 +145,23 @@ body {
 
 .eco-input:focus {
   border-color: #108259;
-  box-shadow: 0 0 0 4px rgba(16, 130, 89, 0.12);
+  box-shadow: 0 0 0 3px rgba(16, 130, 89, 0.12);
 }
 
-/* Clean static card hover */
+/* Static card surface */
 .eco-card {
   background: #FFFFFF;
   border: 1px solid #E7E2D8;
   border-radius: 20px;
   box-shadow: 0 2px 12px -4px rgba(11, 31, 24, 0.05);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .eco-card:hover {
   border-color: #CFC7B8;
-  box-shadow: 0 12px 28px -12px rgba(11, 31, 24, 0.1);
+  box-shadow: 0 10px 24px -12px rgba(11, 31, 24, 0.1);
 }
 
-/* Smooth focus accessibility */
+/* Focus accessibility */
 :focus-visible {
   outline: 2px solid #1CA26F;
   outline-offset: 2px;

@@ -166,7 +166,7 @@ const Profile = () => {
                           type="button"
                           onClick={handleSaveName}
                           disabled={savingName}
-                          className="px-4 py-2 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                          className="px-4 py-2 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
                         >
                           <Check size={14} />
                           {savingName ? 'Saving…' : 'Save'}
@@ -199,7 +199,7 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={() => setEditingName(true)}
-                      className="px-4 py-2.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm"
+                      className="px-4 py-2.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm"
                     >
                       <Edit3 size={14} />
                       Edit Name
@@ -208,7 +208,7 @@ const Profile = () => {
                   <button
                     type="button"
                     onClick={() => setShowSettings(true)}
-                    className="px-4 py-2.5 rounded-full bg-[#F7F5F0] hover:bg-[#EFECE5] text-[#0B1F18] border border-[#DDD6C8] text-xs font-bold flex items-center gap-1.5 transition-colors"
+                    className="px-4 py-2.5 rounded-full bg-[#F7F5F0] hover:bg-[#EFECE5] text-[#0B1F18] border border-[#DDD6C8] text-xs font-bold flex items-center gap-1.5"
                   >
                     <Settings size={14} />
                     Preferences
@@ -216,7 +216,7 @@ const Profile = () => {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="px-4 py-2.5 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                    className="px-4 py-2.5 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-bold flex items-center gap-1.5"
                   >
                     <LogOut size={14} />
                     Sign Out
@@ -244,7 +244,7 @@ const Profile = () => {
                   </div>
                   <div className="h-2 rounded-full bg-[#E4DFD5] overflow-hidden">
                     <div
-                      style={{ width: `${tierPct}%` }}
+                      style={{ width:`${tierPct}%` }}
                       className="h-full rounded-full bg-gradient-to-r from-[#0D6848] via-[#1CA26F] to-[#42BE8C]"
                     />
                   </div>
@@ -290,48 +290,48 @@ const Profile = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <Link
               to="/my-listings"
-              className="group eco-card p-7 no-underline flex flex-col hover:-translate-y-1 transition-all"
+              className="group eco-card p-7 no-underline flex flex-col"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#0B1F18] text-white flex items-center justify-center mb-5 group-hover:bg-[#0D6848] transition-colors">
+              <div className="w-12 h-12 rounded-2xl bg-[#0B1F18] text-white flex items-center justify-center mb-5 group-hover:bg-[#0D6848]">
                 <Tag size={22} />
               </div>
               <div className="text-lg font-extrabold text-[#0B1F18] mb-1">My Listings</div>
               <p className="text-sm text-[#5A6B63] mb-5 flex-1">
                 Edit details, mark items sold, or monitor everything you&apos;ve posted.
               </p>
-              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0D6848] group-hover:gap-2.5 transition-all">
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0D6848]">
                 Manage listings <ArrowRight size={15} />
               </span>
             </Link>
 
             <Link
               to="/purchases"
-              className="group eco-card p-7 no-underline flex flex-col hover:-translate-y-1 transition-all"
+              className="group eco-card p-7 no-underline flex flex-col"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#EEFBF5] text-[#0D6848] border border-emerald-200 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-[#EEFBF5] text-[#0D6848] border border-emerald-200 flex items-center justify-center mb-5">
                 <Package size={22} />
               </div>
               <div className="text-lg font-extrabold text-[#0B1F18] mb-1">Order History</div>
               <p className="text-sm text-[#5A6B63] mb-5 flex-1">
                 Track delivery statuses, pickup addresses, and past sustainable finds.
               </p>
-              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0D6848] group-hover:gap-2.5 transition-all">
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0D6848]">
                 View orders <ArrowRight size={15} />
               </span>
             </Link>
 
             <Link
               to="/add-listing"
-              className="group relative overflow-hidden rounded-[20px] forest-mesh text-white p-7 no-underline flex flex-col shadow-elevated hover:-translate-y-1 transition-all"
+              className="group relative overflow-hidden rounded-[20px] forest-mesh text-white p-7 no-underline flex flex-col shadow-elevated"
             >
-              <div className="w-12 h-12 rounded-2xl bg-white/12 border border-white/20 text-[#7CD8B1] flex items-center justify-center mb-5 group-hover:rotate-90 transition-transform duration-300">
+              <div className="w-12 h-12 rounded-2xl bg-white/12 border border-white/20 text-[#7CD8B1] flex items-center justify-center mb-5">
                 <Plus size={22} />
               </div>
               <div className="text-lg font-extrabold mb-1">List a New Item</div>
               <p className="text-sm text-white/75 mb-5 flex-1">
                 Got dorm gear or textbooks gathering dust? Turn them into cash with zero fees.
               </p>
-              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#7CD8B1] group-hover:gap-2.5 transition-all">
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#7CD8B1]">
                 Create listing <ArrowRight size={15} />
               </span>
             </Link>
@@ -382,12 +382,12 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={() => togglePref(item.key)}
-                      className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 ${
+                      className={`w-11 h-6 rounded-full p-0.5 shrink-0 ${
                         prefs[item.key] ? 'bg-[#108259]' : 'bg-[#CFC8BA]'
                       }`}
                     >
                       <div
-                        className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+                        className={`w-5 h-5 rounded-full bg-white shadow-sm ${
                           prefs[item.key] ? 'translate-x-5' : 'translate-x-0'
                         }`}
                       />
@@ -399,7 +399,7 @@ const Profile = () => {
               <button
                 type="button"
                 onClick={() => setShowSettings(false)}
-                className="w-full mt-6 py-3 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-sm font-bold transition-colors"
+                className="w-full mt-6 py-3 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-sm font-bold"
               >
                 Done
               </button>
