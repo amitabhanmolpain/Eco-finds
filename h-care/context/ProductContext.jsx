@@ -1,10 +1,14 @@
 "use client";
 
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useCallback } from "react";
 import axios from "axios";
-import toast from "react-hot-toast";
 
 const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+const emitToast = (message, type = "success") => {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("hc_toast", { detail: { message, type } }));
+};
 
 export const ProductContext = createContext();
 
@@ -13,30 +17,32 @@ export const ProductProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [currentProduct, setCurrentProduct] = useState(null);
 
-  // Get all products with optional filters
-  const getAllProducts = async (filters = {}) => {
+  const getAllProducts = useCallback(async (filters = {}, silent = false) => {
     try {
       setLoading(true);
       const queryParams = new URLSearchParams(filters).toString();
-      const { data } = await axios.get(`${backendUrl}/api/products?${queryParams}`);
+      const url = queryParams
+        ? `${backendUrl}/api/products?${queryParams}`
+        : `${backendUrl}/api/products`;
+      const { data } = await axios.get(url);
 
       if (data.success) {
-        setProducts(data.data);
+        setProducts(data.data || []);
         return data;
-      } else {
-        toast.error(data.error || "Failed to fetch products");
-        return null;
       }
+      if (!silent) emitToast(data.error || "Failed to fetch products", "error");
+      return null;
     } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to fetch products");
+      if (!silent) {
+        emitToast(error.response?.data?.error || "Failed to fetch products", "error");
+      }
       return null;
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Get product by ID
-  const getProductById = async (id) => {
+  const getProductById = useCallback(async (id) => {
     try {
       setLoading(true);
       const { data } = await axios.get(`${backendUrl}/api/products/${id}`);
@@ -44,221 +50,184 @@ export const ProductProvider = ({ children }) => {
       if (data.success) {
         setCurrentProduct(data.data);
         return data.data;
-      } else {
-        toast.error(data.error || "Product not found");
-        return null;
       }
-    } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to fetch product");
+      return null;
+    } catch {
       return null;
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Search products
-  const searchProducts = async (query) => {
+  const searchProducts = useCallback(async (query) => {
     try {
       setLoading(true);
-      const { data } = await axios.get(`${backendUrl}/api/products/search?q=${query}`);
-
-      if (data.success) {
-        setProducts(data.data);
-        return data.data;
-      } else {
-        toast.error(data.error || "Search failed");
-        return [];
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.error || "Search failed");
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Get current user's products (listings)
-  const getUserProducts = async () => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem("token");
-      
-      const { data } = await axios.get(`${backendUrl}/api/products/user/my-products`, {
-        headers: {
-          token: token,
-        },
-      });
-
-      if (data.success) {
-        return data.data;
-      } else {
-        toast.error(data.error || "Failed to fetch products");
-        return [];
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to fetch products");
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Get products by category
-  const getProductsByCategory = async (category) => {
-    try {
-      setLoading(true);
-      const { data } = await axios.get(`${backendUrl}/api/products/category/${category}`);
-
-      if (data.success) {
-        setProducts(data.data);
-        return data.data;
-      } else {
-        toast.error(data.error || "Failed to fetch products");
-        return [];
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to fetch products");
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Create new product (requires auth)
-  const createProduct = async (productData) => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem("token");
-      
-      const { data } = await axios.post(`${backendUrl}/api/products`, productData, {
-        headers: {
-          token: token,
-        },
-      });
-
-      if (data.success) {
-        toast.success(data.message || "Product created successfully");
-        // Refresh products list
-        await getAllProducts();
-        return data.data;
-      } else {
-        toast.error(data.error || "Failed to create product");
-        return null;
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to create product");
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Update product (requires auth)
-  const updateProduct = async (id, productData) => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem("token");
-      
-      const { data } = await axios.put(`${backendUrl}/api/products/${id}`, productData, {
-        headers: {
-          token: token,
-        },
-      });
-
-      if (data.success) {
-        toast.success(data.message || "Product updated successfully");
-        // Update current product if it's the same
-        if (currentProduct?._id === id) {
-          setCurrentProduct(data.data);
-        }
-        // Refresh products list
-        await getAllProducts();
-        return data.data;
-      } else {
-        toast.error(data.error || "Failed to update product");
-        return null;
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to update product");
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Update product status (requires auth)
-  const updateProductStatus = async (id, status) => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem("token");
-      
-      const { data } = await axios.patch(
-        `${backendUrl}/api/products/${id}/status`,
-        { status },
-        {
-          headers: {
-            token: token,
-          },
-        }
+      const { data } = await axios.get(
+        `${backendUrl}/api/products/search?q=${encodeURIComponent(query)}`
       );
 
       if (data.success) {
-        toast.success(data.message || "Status updated successfully");
-        // Update current product if it's the same
-        if (currentProduct?._id === id) {
-          setCurrentProduct(data.data);
-        }
-        // Refresh products list
-        await getAllProducts();
-        return data.data;
-      } else {
-        toast.error(data.error || "Failed to update status");
-        return null;
+        setProducts(data.data || []);
+        return data.data || [];
       }
-    } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to update status");
-      return null;
+      return [];
+    } catch {
+      return [];
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Delete product (requires auth)
-  const deleteProduct = async (id) => {
+  const getUserProducts = useCallback(async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
-      
+      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      if (!token) return [];
+
+      const { data } = await axios.get(`${backendUrl}/api/products/user/my-products`, {
+        headers: { token },
+      });
+
+      return data.success ? data.data || [] : [];
+    } catch {
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const getProductsByCategory = useCallback(async (category) => {
+    try {
+      setLoading(true);
+      const { data } = await axios.get(
+        `${backendUrl}/api/products/category/${encodeURIComponent(category)}`
+      );
+
+      if (data.success) {
+        setProducts(data.data || []);
+        return data.data || [];
+      }
+      return [];
+    } catch {
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const createProduct = useCallback(
+    async (productData) => {
+      try {
+        setLoading(true);
+        const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+        const { data } = await axios.post(`${backendUrl}/api/products`, productData, {
+          headers: { token },
+        });
+
+        if (data.success) {
+          emitToast(data.message || "Product created successfully", "success");
+          await getAllProducts({}, true);
+          return data.data;
+        }
+        emitToast(data.error || "Failed to create product", "error");
+        return null;
+      } catch (error) {
+        emitToast(error.response?.data?.error || "Failed to create product", "error");
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [getAllProducts]
+  );
+
+  const updateProduct = useCallback(
+    async (id, productData) => {
+      try {
+        setLoading(true);
+        const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+        const { data } = await axios.put(`${backendUrl}/api/products/${id}`, productData, {
+          headers: { token },
+        });
+
+        if (data.success) {
+          emitToast(data.message || "Product updated successfully", "success");
+          setCurrentProduct((prev) => (prev?._id === id ? data.data : prev));
+          await getAllProducts({}, true);
+          return data.data;
+        }
+        emitToast(data.error || "Failed to update product", "error");
+        return null;
+      } catch (error) {
+        emitToast(error.response?.data?.error || "Failed to update product", "error");
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [getAllProducts]
+  );
+
+  const updateProductStatus = useCallback(
+    async (id, status) => {
+      try {
+        setLoading(true);
+        const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+        const { data } = await axios.patch(
+          `${backendUrl}/api/products/${id}/status`,
+          { status },
+          { headers: { token } }
+        );
+
+        if (data.success) {
+          emitToast(data.message || "Status updated successfully", "success");
+          setCurrentProduct((prev) => (prev?._id === id ? data.data : prev));
+          await getAllProducts({}, true);
+          return data.data;
+        }
+        emitToast(data.error || "Failed to update status", "error");
+        return null;
+      } catch (error) {
+        emitToast(error.response?.data?.error || "Failed to update status", "error");
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [getAllProducts]
+  );
+
+  const deleteProduct = useCallback(async (id) => {
+    try {
+      setLoading(true);
+      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
       const { data } = await axios.delete(`${backendUrl}/api/products/${id}`, {
-        headers: {
-          token: token,
-        },
+        headers: { token },
       });
 
       if (data.success) {
-        toast.success(data.message || "Product deleted successfully");
-        // Remove from products list
+        emitToast(data.message || "Product deleted successfully", "success");
         setProducts((prev) => prev.filter((p) => p._id !== id));
-        if (currentProduct?._id === id) {
-          setCurrentProduct(null);
-        }
+        setCurrentProduct((prev) => (prev?._id === id ? null : prev));
         return true;
-      } else {
-        toast.error(data.error || "Failed to delete product");
-        return false;
       }
+      emitToast(data.error || "Failed to delete product", "error");
+      return false;
     } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to delete product");
+      emitToast(error.response?.data?.error || "Failed to delete product", "error");
       return false;
     } finally {
       setLoading(false);
     }
-  };
-
-  // Load all products on mount
-  useEffect(() => {
-    getAllProducts();
   }, []);
+
+  useEffect(() => {
+    getAllProducts({}, true);
+  }, [getAllProducts]);
 
   const value = {
     products,
@@ -276,9 +245,5 @@ export const ProductProvider = ({ children }) => {
     setCurrentProduct,
   };
 
-  return (
-    <ProductContext.Provider value={value}>
-      {children}
-    </ProductContext.Provider>
-  );
+  return <ProductContext.Provider value={value}>{children}</ProductContext.Provider>;
 };

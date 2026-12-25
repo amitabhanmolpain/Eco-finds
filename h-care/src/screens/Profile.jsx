@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   User,
   ArrowRight,
@@ -20,7 +19,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { FadeIn, EASE_EDITORIAL } from '../components/MotionPrimitives';
+import { FadeIn } from '../components/MotionPrimitives';
 import { currentUser, logout } from '../utils/auth';
 import { AuthContext } from '../../context/AuthContext';
 import { ProductContext } from '../../context/ProductContext';
@@ -74,7 +73,7 @@ const Profile = () => {
     const syncWish = () => setSavedCount(loadWishlist().length);
     window.addEventListener('hc_wishlist_updated', syncWish);
     return () => window.removeEventListener('hc_wishlist_updated', syncWish);
-  }, []);
+  }, [getUserProducts, getUserOrders]);
 
   const handleSaveName = async () => {
     const trimmed = displayName.trim();
@@ -103,7 +102,9 @@ const Profile = () => {
       window.dispatchEvent(
         new CustomEvent('hc_toast', { detail: { message: 'Preference saved', type: 'success' } })
       );
-    } catch {}
+    } catch (err) {
+      console.warn('Unable to save preference:', err);
+    }
   };
 
   const handleLogout = () => {
@@ -242,10 +243,8 @@ const Profile = () => {
                     <span>{1000 - (ecoPoints % 1000)} pts to next tier</span>
                   </div>
                   <div className="h-2 rounded-full bg-[#E4DFD5] overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${tierPct}%` }}
-                      transition={{ duration: 1, ease: EASE_EDITORIAL }}
+                    <div
+                      style={{ width: `${tierPct}%` }}
                       className="h-full rounded-full bg-gradient-to-r from-[#0D6848] via-[#1CA26F] to-[#42BE8C]"
                     />
                   </div>
@@ -341,23 +340,15 @@ const Profile = () => {
       </main>
 
       {/* Preferences Modal */}
-      <AnimatePresence>
-        {showSettings && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShowSettings(false)}
-            className="fixed inset-0 z-50 bg-[#071A14]/55 backdrop-blur-sm flex items-center justify-center p-4"
+      {showSettings && (
+        <div
+          onClick={() => setShowSettings(false)}
+          className="fixed inset-0 z-50 bg-[#071A14]/60 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white rounded-[26px] border border-[#E6E0D5] shadow-elevated p-6 sm:p-7"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-white rounded-[26px] border border-[#E6E0D5] shadow-elevated p-6 sm:p-7"
-            >
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2.5">
                   <div className="w-10 h-10 rounded-xl bg-[#EEFBF5] text-[#0D6848] flex items-center justify-center">
@@ -395,10 +386,10 @@ const Profile = () => {
                         prefs[item.key] ? 'bg-[#108259]' : 'bg-[#CFC8BA]'
                       }`}
                     >
-                      <motion.div
-                        animate={{ x: prefs[item.key] ? 20 : 0 }}
-                        transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-                        className="w-5 h-5 rounded-full bg-white shadow-sm"
+                      <div
+                        className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+                          prefs[item.key] ? 'translate-x-5' : 'translate-x-0'
+                        }`}
                       />
                     </button>
                   </div>
@@ -412,10 +403,9 @@ const Profile = () => {
               >
                 Done
               </button>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
 
       <Footer />
     </div>

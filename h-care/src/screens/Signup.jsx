@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Eye,
@@ -14,7 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { signup } from '../utils/auth.js';
-import { BrandLogo, EASE_EDITORIAL } from '../components/MotionPrimitives';
+import { BrandLogo } from '../components/MotionPrimitives';
 
 const Signup = () => {
   const [email, setEmail] = useState('');
@@ -76,12 +75,7 @@ const Signup = () => {
           <BrandLogo dark size="lg" />
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
-          className="relative z-10 max-w-lg my-auto"
-        >
+        <div className="relative z-10 max-w-lg my-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 border border-white/20 text-[#7CD8B1] text-xs font-bold mb-6">
             <Sprout size={14} />
             Free For Every Student
@@ -111,7 +105,7 @@ const Signup = () => {
               </li>
             ))}
           </ul>
-        </motion.div>
+        </div>
 
         <div className="relative z-10 flex items-center gap-3 text-xs text-white/60">
           <ShieldCheck size={16} className="text-[#42BE8C]" />
@@ -121,12 +115,7 @@ const Signup = () => {
 
       {/* Right Form Panel */}
       <div className="lg:col-span-6 flex items-center justify-center p-6 sm:p-10">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
-          className="w-full max-w-md"
-        >
+        <div className="w-full max-w-md">
           <div className="lg:hidden mb-6 flex items-center justify-between">
             <BrandLogo size="lg" />
             <Link to="/home" className="text-xs font-bold text-[#0D6848] hover:text-[#0B1F18] no-underline">
@@ -158,13 +147,9 @@ const Signup = () => {
             className="bg-white rounded-[26px] border border-[#E6E0D5] p-7 sm:p-8 shadow-elevated space-y-4"
           >
             {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm font-medium"
-              >
+              <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm font-medium">
                 {error}
-              </motion.div>
+              </div>
             )}
 
             <div>
@@ -292,7 +277,7 @@ const Signup = () => {
               </Link>
             </div>
           </form>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

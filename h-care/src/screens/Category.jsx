@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useContext, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { ArrowLeft, Search, Package, SlidersHorizontal, Tag } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProductCard from '../components/ProductCard';
-import { StaggerContainer, StaggerItem, EASE_EDITORIAL } from '../components/MotionPrimitives';
+import { StaggerContainer, StaggerItem } from '../components/MotionPrimitives';
 import { ProductContext } from '../../context/ProductContext';
 import productsData from '../constants/products';
 import { getCategoryImage } from '../utils/categoryImages';
@@ -33,7 +32,9 @@ const Category = () => {
       try {
         const res = await getProductsByCategory(decodeURIComponent(name));
         if (Array.isArray(res)) apiItems = res;
-      } catch {}
+      } catch (err) {
+        console.warn('Unable to load API category products:', err);
+      }
 
       const localItems = productsData.filter(
         (p) => String(p.category || '').toLowerCase().replace(/\s+/g, '_') === target
@@ -53,7 +54,7 @@ const Category = () => {
     return () => {
       active = false;
     };
-  }, [name]);
+  }, [name, getProductsByCategory]);
 
   const filtered = useMemo(() => {
     let list = [...items];
@@ -77,12 +78,7 @@ const Category = () => {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Editorial Category Hero Banner */}
-        <motion.section
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
-          className="relative rounded-[28px] overflow-hidden h-52 sm:h-64 mb-8 shadow-elevated border border-[#E4DFD5]"
-        >
+        <section className="relative rounded-[28px] overflow-hidden h-52 sm:h-64 mb-8 shadow-elevated border border-[#E4DFD5]">
           <img
             src={getCategoryImage(decodedName)}
             alt={decodedName}
@@ -112,7 +108,7 @@ const Category = () => {
               </h1>
             </div>
           </div>
-        </motion.section>
+        </section>
 
         {/* Filter Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">

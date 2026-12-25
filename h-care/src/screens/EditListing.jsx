@@ -68,7 +68,7 @@ const EditListing = () => {
       }
     };
     fetchProduct();
-  }, [id]);
+  }, [id, getProductById]);
 
   const submit = async (e) => {
     e.preventDefault();

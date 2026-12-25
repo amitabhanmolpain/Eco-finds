@@ -16,10 +16,10 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
   const [justAdded, setJustAdded] = useState(false);
 
   useEffect(() => {
-    const sync = () => setSaved(isInWishlist(product));
+    const sync = () => setSaved(isInWishlist({ _id: product._id, id: product.id }));
     window.addEventListener('hc_wishlist_updated', sync);
     return () => window.removeEventListener('hc_wishlist_updated', sync);
-  }, [id]);
+  }, [product._id, product.id]);
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -45,7 +45,9 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
             detail: { message: `${title} added to bag`, type: 'success' },
           })
         );
-      } catch {}
+      } catch (err) {
+        console.warn('Unable to add item to bag:', err);
+      }
     }
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1200);

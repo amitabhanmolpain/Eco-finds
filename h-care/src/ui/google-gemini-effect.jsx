@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
+import { useScroll, useMotionValueEvent } from "framer-motion";
 import React, { useRef, useState } from "react";
 
 export const GoogleGeminiEffect = () => {

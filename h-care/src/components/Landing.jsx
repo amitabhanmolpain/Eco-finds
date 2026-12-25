@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Leaf,
@@ -32,6 +32,7 @@ import {
 import productsData from '../constants/products';
 import { CATEGORY_IMAGES } from '../utils/categoryImages';
 import { loadWishlist, getProductKey } from '../utils/wishlist';
+import { ProductContext } from '../../context/ProductContext';
 
 const CART_KEY = 'hc_cart';
 const LISTINGS_KEY = 'hc_listings';
@@ -86,8 +87,9 @@ const testimonials = [
 ];
 
 const LandingPage = () => {
+  const { products: apiProducts } = useContext(ProductContext);
   const [cart, setCart] = useState(loadCart);
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(productsData);
   const [wishlistIds, setWishlistIds] = useState(() => loadWishlist().map(getProductKey));
   const [activeCategory, setActiveCategory] = useState('All');
   const [activeCondition, setActiveCondition] = useState('All');
@@ -96,8 +98,16 @@ const LandingPage = () => {
   const [visibleCount, setVisibleCount] = useState(12);
 
   useEffect(() => {
-    setProducts([...productsData, ...loadListings()]);
-  }, []);
+    const merged = [...(apiProducts || []), ...productsData, ...loadListings()];
+    const seen = new Set();
+    const deduped = merged.filter((item) => {
+      const k = getProductKey(item);
+      if (!k || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    setProducts(deduped);
+  }, [apiProducts]);
 
   useEffect(() => {
     const syncCart = () => setCart(loadCart());
@@ -130,7 +140,9 @@ const LandingPage = () => {
           },
         })
       );
-    } catch {}
+    } catch (err) {
+      console.warn('Unable to save cart:', err);
+    }
   };
 
   const categories = useMemo(() => {

@@ -42,7 +42,9 @@ export function toggleWishlist(product) {
         },
       })
     );
-  } catch {}
+  } catch (err) {
+    console.warn('Unable to update wishlist:', err);
+  }
 
   return !exists;
 }

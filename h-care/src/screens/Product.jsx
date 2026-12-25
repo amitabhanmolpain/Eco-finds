@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   ShoppingBag,
@@ -19,7 +18,7 @@ import {
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProductCard from '../components/ProductCard';
-import { FadeIn, StaggerContainer, StaggerItem, EASE_EDITORIAL } from '../components/MotionPrimitives';
+import { FadeIn, StaggerContainer, StaggerItem } from '../components/MotionPrimitives';
 import { ProductContext } from '../../context/ProductContext';
 import productsData from '../constants/products';
 import { getCategoryImage } from '../utils/categoryImages';
@@ -68,11 +67,11 @@ const Product = () => {
     };
 
     fetchProduct();
-    getAllProducts();
+    getAllProducts({}, true);
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, getProductById, getAllProducts]);
 
   if (loading) {
     return (
@@ -141,7 +140,9 @@ const Product = () => {
       );
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 1800);
-    } catch {}
+    } catch (err) {
+      console.warn('Unable to add product to cart:', err);
+    }
   };
 
   const handleBuyNow = () => {
@@ -224,12 +225,7 @@ const Product = () => {
         {/* Main 2-column product view */}
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Gallery */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
-            className="lg:col-span-7"
-          >
+          <div className="lg:col-span-7">
             <div className="relative rounded-[30px] overflow-hidden bg-white border border-[#E6E0D5] shadow-elevated group aspect-[4/3.6]">
               <img
                 src={product.image || getCategoryImage(product.category)}
@@ -290,15 +286,10 @@ const Product = () => {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Details & Purchase Panel */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: EASE_EDITORIAL }}
-            className="lg:col-span-5 lg:sticky lg:top-24"
-          >
+          <div className="lg:col-span-5 lg:sticky lg:top-24">
             <div className="bg-white rounded-[28px] border border-[#E6E0D5] shadow-elevated p-7 sm:p-8 space-y-6">
               <div>
                 <div className="flex items-center gap-2 mb-3 flex-wrap">
@@ -427,7 +418,7 @@ const Product = () => {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* Related Products */}

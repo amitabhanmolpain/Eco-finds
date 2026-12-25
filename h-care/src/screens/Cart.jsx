@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShoppingBag,
   Package,
@@ -16,7 +15,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { FadeIn, EASE_EDITORIAL } from '../components/MotionPrimitives';
+import { FadeIn } from '../components/MotionPrimitives';
 import { OrderContext } from '../../context/OrderContext';
 import { isAuthenticated } from '../utils/auth';
 
@@ -175,11 +174,7 @@ const Cart = () => {
         </FadeIn>
 
         {items.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-[28px] border border-dashed border-[#D3CBBF] p-14 sm:p-20 text-center"
-          >
+          <div className="bg-white rounded-[28px] border border-dashed border-[#D3CBBF] p-14 sm:p-20 text-center">
             <div className="w-20 h-20 rounded-3xl bg-[#F2EFE8] flex items-center justify-center mx-auto mb-5 text-[#8C9992]">
               <ShoppingBag size={36} />
             </div>
@@ -194,22 +189,16 @@ const Cart = () => {
               <Leaf size={17} />
               Explore Marketplace
             </Link>
-          </motion.div>
+          </div>
         ) : (
           <div className="grid lg:grid-cols-12 gap-8 items-start">
             {/* Left Items & Delivery Form */}
             <div className="lg:col-span-8 space-y-4">
-              <AnimatePresence mode="popLayout">
-                {items.map((it, i) => (
-                  <motion.div
-                    key={`${it._id || it.id}-${i}`}
-                    layout
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: -30, scale: 0.96 }}
-                    transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
-                    className="eco-card p-4 sm:p-5 flex items-center gap-4 sm:gap-6"
-                  >
+              {items.map((it, i) => (
+                <div
+                  key={`${it._id || it.id}-${i}`}
+                  className="eco-card p-4 sm:p-5 flex items-center gap-4 sm:gap-6"
+                >
                     <Link
                       to={`/product/${it._id || it.id}`}
                       className="w-24 h-24 sm:w-28 sm:h-24 rounded-2xl bg-[#F2EFE8] overflow-hidden shrink-0"
@@ -257,20 +246,12 @@ const Cart = () => {
                         Remove
                       </button>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
-              </AnimatePresence>
 
               {/* Delivery Form */}
-              <AnimatePresence>
-                {showAddressForm && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                    className="bg-white rounded-[26px] border border-[#E6E0D5] p-6 sm:p-8 shadow-elevated mt-6"
-                  >
+              {showAddressForm && (
+                <div className="bg-white rounded-[26px] border border-[#E6E0D5] p-6 sm:p-8 shadow-elevated mt-6">
                     <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0ECE3]">
                       <div className="w-10 h-10 rounded-xl bg-[#EEFBF5] text-[#0D6848] flex items-center justify-center">
                         <MapPin size={20} />
@@ -346,9 +327,8 @@ const Cart = () => {
                         />
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
             </div>
 
             {/* Right Sticky Order Summary */}

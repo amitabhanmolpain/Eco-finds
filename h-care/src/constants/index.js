@@ -1,5 +1,5 @@
-import {  facebook, instagram, linkedin, twitter, airbnb, binance, coinbase, dropbox, testtube,inject,medicine} from "../assets";
-import { insurance, helpline,appointments,chatbot,healthrecord,meddeli ,robot,pdf,educan,clock,staistics,globe,tw7,flashCards,buddy} from "../assets";
+import { facebook, instagram, linkedin, twitter, airbnb, binance, coinbase, dropbox } from "../assets";
+import { chatbot, robot, pdf, clock, staistics, globe, flashCards, buddy } from "../assets";
 
 
 export const navLinks = [

@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useContext, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Package,
   Search,
@@ -16,7 +15,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { FadeIn, EASE_EDITORIAL } from '../components/MotionPrimitives';
+import { FadeIn } from '../components/MotionPrimitives';
 import { OrderContext } from '../../context/OrderContext';
 
 const STATUS_STEPS = ['Pending', 'Confirmed', 'Shipped', 'Delivered'];
@@ -29,7 +28,7 @@ const Purchases = () => {
 
   useEffect(() => {
     getUserOrders();
-  }, []);
+  }, [getUserOrders]);
 
   const filteredOrders = useMemo(() => {
     return (orders || []).filter((order) => {
@@ -192,11 +191,8 @@ const Purchases = () => {
               const activeIdx = STATUS_STEPS.indexOf(order.status);
 
               return (
-                <motion.div
+                <div
                   key={order._id}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
                   className="eco-card overflow-hidden"
                 >
                   <div className="p-6">
@@ -315,30 +311,22 @@ const Purchases = () => {
                     )}
                   </div>
 
-                  <AnimatePresence>
-                    {isOpen && order.address && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="overflow-hidden border-t border-[#EAE5DC] bg-[#F7F5F0]"
-                      >
-                        <div className="p-5 flex items-start gap-3 text-sm text-[#43554D]">
-                          <MapPin size={18} className="text-[#0D6848] shrink-0 mt-0.5" />
+                  {isOpen && order.address && (
+                    <div className="border-t border-[#EAE5DC] bg-[#F7F5F0]">
+                      <div className="p-5 flex items-start gap-3 text-sm text-[#43554D]">
+                        <MapPin size={18} className="text-[#0D6848] shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-bold text-[#0B1F18] mb-0.5">Delivery Address</div>
+                          <div>{order.address.street}</div>
                           <div>
-                            <div className="font-bold text-[#0B1F18] mb-0.5">Delivery Address</div>
-                            <div>{order.address.street}</div>
-                            <div>
-                              {order.address.city}, {order.address.state} {order.address.postal_code}
-                            </div>
-                            <div>{order.address.country}</div>
+                            {order.address.city}, {order.address.state} {order.address.postal_code}
                           </div>
+                          <div>{order.address.country}</div>
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>

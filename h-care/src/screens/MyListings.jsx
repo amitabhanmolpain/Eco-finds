@@ -1,6 +1,5 @@
-import React, { useEffect, useState, useContext, useMemo } from 'react';
+import React, { useEffect, useState, useContext, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Package,
   Plus,
@@ -15,7 +14,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { FadeIn, EASE_EDITORIAL } from '../components/MotionPrimitives';
+import { FadeIn } from '../components/MotionPrimitives';
 import { ProductContext } from '../../context/ProductContext';
 import { getCategoryImage } from '../utils/categoryImages';
 
@@ -27,14 +26,14 @@ const MyListings = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
-  const fetchUserProducts = async () => {
+  const fetchUserProducts = useCallback(async () => {
     const products = await getUserProducts();
     setListings(Array.isArray(products) ? products : []);
-  };
+  }, [getUserProducts]);
 
   useEffect(() => {
     fetchUserProducts();
-  }, []);
+  }, [fetchUserProducts]);
 
   const confirmDelete = async () => {
     if (!confirmDeleteId) return;
@@ -176,12 +175,8 @@ const MyListings = () => {
           </Link>
 
           {filtered.map((l) => (
-            <motion.div
+            <div
               key={l._id}
-              layout
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
               className="eco-card overflow-hidden flex flex-col"
             >
               <div className="relative aspect-[4/3] bg-[#F2EFE8] overflow-hidden">
@@ -231,28 +226,21 @@ const MyListings = () => {
                   </button>
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </main>
 
       {/* Delete Confirmation Modal */}
-      <AnimatePresence>
-        {confirmDeleteId && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setConfirmDeleteId(null)}
-            className="fixed inset-0 z-50 bg-[#071A14]/55 backdrop-blur-sm flex items-center justify-center p-4"
+      {confirmDeleteId && (
+        <div
+          onClick={() => setConfirmDeleteId(null)}
+          className="fixed inset-0 z-50 bg-[#071A14]/60 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-sm bg-white rounded-[26px] border border-[#E6E0D5] shadow-elevated p-6 text-center"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 12 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm bg-white rounded-[26px] border border-[#E6E0D5] shadow-elevated p-6 text-center"
-            >
               <button
                 type="button"
                 onClick={() => setConfirmDeleteId(null)}
@@ -283,10 +271,9 @@ const MyListings = () => {
                   Delete Item
                 </button>
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
 
       <Footer />
     </div>
