@@ -11,7 +11,7 @@ const slides = [
     subtitle: 'Curated puffers, denim layers, and wool coats vetted for warmth and quality.',
     cta: 'Shop Clothes',
     to: '/category/Clothes',
-    image: 'https://images.pexels.com/photos/1040945/pexels-photo-1040945.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    image: '/images/banner-jackets.jpg',
     accent: 'from-[#071A14]/92 via-[#0B291F]/72 to-[#071A14]/25',
   },
   {
@@ -22,7 +22,7 @@ const slides = [
     subtitle: 'List furniture, monitors, and decor in under 2 minutes — reach thousands of local students.',
     cta: 'Start Selling',
     to: '/add-listing',
-    image: 'https://images.pexels.com/photos/1350789/pexels-photo-1350789.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    image: '/images/banner-furniture.jpg',
     accent: 'from-[#1B1813]/92 via-[#232018]/70 to-[#1B1813]/25',
   },
   {
@@ -33,7 +33,7 @@ const slides = [
     subtitle: 'Textbooks, exam papers, lab coats, and handwritten notes passed down from top scorers.',
     cta: 'Browse Study Material',
     to: '/category/Study%20Material',
-    image: 'https://images.pexels.com/photos/159711/books-bookstore-book-reading-159711.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    image: '/images/banner-study.jpg',
     accent: 'from-[#0A1F24]/92 via-[#0D2B21]/72 to-[#0A1F24]/25',
   },
 ];

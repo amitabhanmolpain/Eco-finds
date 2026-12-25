@@ -313,7 +313,7 @@ const LandingPage = () => {
                   {/* Main Hero Card */}
                   <div className="relative rounded-[28px] overflow-hidden shadow-elevated border border-white/80 bg-white aspect-[4/4.3]">
                     <img
-                      src={heroFeaturedA?.image || CATEGORY_IMAGES.Furniture}
+                      src="/images/hero-studio.jpg"
                       alt="Curated living space"
                       className="w-full h-full object-cover"
                     />
