@@ -29,11 +29,19 @@ function loadListings() {
   }
 }
 
-const navLinks = [
-  { to: '/home', label: 'Explore', icon: Compass },
+const memberNavLinks = [
+  { to: '/home', label: 'Dashboard', icon: Compass },
+  { to: '/', label: 'Home', icon: Compass },
   { to: '/add-listing', label: 'Sell Item', icon: Plus },
   { to: '/my-listings', label: 'My Listings', icon: Tag },
   { to: '/purchases', label: 'Orders', icon: Package },
+];
+
+const guestNavLinks = [
+  { to: '/', label: 'Home', icon: Compass },
+  { to: '/add-listing', label: 'Sell Item', icon: Plus },
+  { to: '/login', label: 'Log In', icon: User },
+  { to: '/signup', label: 'Join Free', icon: Tag },
 ];
 
 const Navbar = () => {
@@ -145,8 +153,11 @@ const Navbar = () => {
     }
   };
 
+  const navLinks = signedIn ? memberNavLinks : guestNavLinks;
+
   const isActive = (path) => {
-    if (path === '/home') return location.pathname === '/' || location.pathname === '/home';
+    if (path === '/') return location.pathname === '/';
+    if (path === '/home') return location.pathname === '/home';
     return location.pathname.startsWith(path);
   };
 
@@ -161,7 +172,7 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className={`flex items-center justify-between gap-4 ${scrolled ? 'h-16' : 'h-[72px]'}`}>
           {/* Brand Logo */}
-          <Link to="/home" className="no-underline shrink-0">
+          <Link to={signedIn ? '/home' : '/'} className="no-underline shrink-0">
             <BrandLogo />
           </Link>
 
@@ -282,14 +293,14 @@ const Navbar = () => {
 
             {/* Wishlist Shortcut */}
             <Link
-              to="/home#saved"
+              to={signedIn ? '/home#saved' : '/#saved'}
               aria-label="Saved items"
               onClick={(e) => {
                 if (location.pathname === '/' || location.pathname === '/home') {
                   e.preventDefault();
                   window.dispatchEvent(new CustomEvent('hc_filter_saved'));
-                  const el = document.getElementById('marketplace-catalog');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  const el = document.getElementById('member-catalog') || document.getElementById('marketplace-catalog');
+                  if (el) el.scrollIntoView({ behavior: 'auto' });
                 }
               }}
               className="hidden sm:flex relative w-10 h-10 rounded-full bg-white border border-[#E4DFD5] items-center justify-center text-[#2B3D35] hover:text-[#D96B4C] hover:border-[#D96B4C]/40 no-underline shadow-sm"

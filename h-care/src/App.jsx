@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 
 import Landing from './components/Landing';
+import HomeDashboard from './screens/HomeDashboard';
 import Cart from './screens/Cart';
 import Profile from './screens/Profile';
 import Login from './screens/Login';
@@ -32,7 +33,7 @@ const AnimatedRoutes = () => {
         <Route path="/signup" element={<PageTransition><Signup /></PageTransition>} />
         <Route
           path="/home"
-          element={<PageTransition><Landing /></PageTransition>}
+          element={<RequireAuth><PageTransition><HomeDashboard /></PageTransition></RequireAuth>}
         />
         <Route
           path="/"
