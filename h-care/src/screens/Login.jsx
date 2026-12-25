@@ -1,12 +1,23 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Leaf, LogIn } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  Leaf,
+  ShieldCheck,
+  Sparkles,
+  Loader2,
+} from 'lucide-react';
 import { login } from '../utils/auth.js';
-
+import { BrandLogo } from '../components/MotionPrimitives';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -15,9 +26,9 @@ const Login = () => {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    
+
     const result = await login({ email, password });
-    
+
     if (result.success) {
       navigate('/home');
     } else {
@@ -27,66 +38,162 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-center">
-              <Leaf size={48} className="text-white" />
+    <div className="min-h-screen bg-[#F7F5F0] grid lg:grid-cols-12">
+      {/* Left Editorial Panel */}
+      <div className="hidden lg:flex lg:col-span-6 relative forest-mesh text-white p-12 flex-col justify-between overflow-hidden">
+        <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-400/15 blur-[90px]" />
+        <div className="pointer-events-none absolute bottom-[-100px] left-[-60px] w-80 h-80 rounded-full bg-[#D96B4C]/12 blur-[80px]" />
+
+        <div className="relative z-10">
+          <BrandLogo dark size="lg" />
+        </div>
+
+        <div className="relative z-10 max-w-lg my-auto">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 border border-white/20 text-[#7CD8B1] text-xs font-bold mb-6">
+            <Sparkles size={13} />
+            Circular Campus Marketplace
+          </div>
+          <h2 className="text-5xl font-extrabold leading-[1.05] tracking-tight mb-5">
+            Sustainable finds,{' '}
+            <span className="font-editorial italic font-normal text-[#7CD8B1]">
+              smartly priced.
+            </span>
+          </h2>
+          <p className="text-base text-white/75 leading-relaxed mb-10">
+            Buy and sell verified second-hand furniture, electronics, books, and clothing right within your campus community.
+          </p>
+
+          {/* Glass stat cards */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="glass-dark rounded-2xl p-5">
+              <div className="text-3xl font-extrabold text-white tabular-nums mb-1">4,820+</div>
+              <div className="text-xs text-[#B0EAD0] font-medium">Pre-loved items rehomed</div>
+            </div>
+            <div className="glass-dark rounded-2xl p-5">
+              <div className="text-3xl font-extrabold text-white tabular-nums mb-1">64%</div>
+              <div className="text-xs text-[#B0EAD0] font-medium">Average savings vs retail</div>
             </div>
           </div>
-          <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">Welcome Back</h1>
-          <p className="text-gray-400">Login to EcoFinds</p>
         </div>
-        
-        <form
-          onSubmit={handleSubmit}
-          className="bg-gray-800/50 backdrop-blur-lg p-8 rounded-2xl shadow-2xl border border-gray-700"
-        >
-          {error && <div className="mb-4 p-3 bg-red-500/10 border border-red-500/50 rounded-lg text-red-400 text-sm">{error}</div>}
 
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
-            <input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-3 rounded-lg bg-gray-900/50 border border-gray-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all text-white placeholder-gray-500"
-              required
-              disabled={loading}
-            />
-          </div>
+        <div className="relative z-10 flex items-center gap-3 text-xs text-white/60">
+          <ShieldCheck size={16} className="text-[#42BE8C]" />
+          <span>Encrypted authentication • Zero spam • Community verified</span>
+        </div>
+      </div>
 
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
-            <input
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-3 rounded-lg bg-gray-900/50 border border-gray-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all text-white placeholder-gray-500"
-              required
-              disabled={loading}
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 py-3 rounded-lg font-semibold transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            disabled={loading}
-          >
-            <LogIn size={20} />
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-
-          <div className="mt-6 text-center text-sm text-gray-400">
-            Don&apos;t have an account?{' '}
-            <Link to="/signup" className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">
-              Sign up here
+      {/* Right Form Panel */}
+      <div className="lg:col-span-6 flex items-center justify-center p-6 sm:p-12">
+        <div className="w-full max-w-md">
+          <div className="lg:hidden mb-8 flex items-center justify-between">
+            <BrandLogo size="lg" />
+            <Link to="/home" className="text-xs font-bold text-[#0D6848] hover:text-[#0B1F18] no-underline">
+              Explore Home →
             </Link>
           </div>
-        </form>
+
+          <div className="mb-8">
+            <div className="flex items-center justify-between mb-2">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-[#0D6848]">
+                <Leaf size={13} />
+                Welcome Back
+              </div>
+              <Link to="/home" className="hidden lg:inline text-xs font-bold text-[#64756D] hover:text-[#0D6848] no-underline">
+                Browse Home →
+              </Link>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1F18] mb-2">
+              Sign in to{' '}
+              <span className="font-editorial italic font-normal text-[#0D6848]">EcoFinds</span>
+            </h1>
+            <p className="text-sm text-[#5A6B63]">
+              Enter your details to continue exploring sustainable campus essentials.
+            </p>
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="bg-white rounded-[26px] border border-[#E6E0D5] p-7 sm:p-8 shadow-elevated space-y-5"
+          >
+            {error && (
+              <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm font-medium">
+                {error}
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-[0.1em] text-[#3E5048] mb-2">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C9992]" />
+                <input
+                  type="email"
+                  placeholder="you@campus.edu"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="eco-input pl-11"
+                  required
+                  disabled={loading}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-[0.1em] text-[#3E5048] mb-2">
+                Password
+              </label>
+              <div className="relative">
+                <Lock size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C9992]" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="eco-input pl-11 pr-11"
+                  required
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label="Toggle password visibility"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8C9992] hover:text-[#0B1F18]"
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm tracking-wide shadow-lg disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
+            >
+              {loading ? (
+                <>
+                  <Loader2 size={17} className="" />
+                  Signing in…
+                </>
+              ) : (
+                <>
+                  Sign In
+                  <ArrowRight size={17} />
+                </>
+              )}
+            </button>
+
+            <div className="pt-4 border-t border-[#F0ECE3] text-center text-sm text-[#5A6B63]">
+              New to EcoFinds?{' '}
+              <Link
+                to="/signup"
+                className="text-[#0D6848] hover:text-[#0B1F18] font-bold no-underline"
+              >
+                Create an account
+              </Link>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

@@ -1,12 +1,15 @@
 "use client";
 
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useCallback } from "react";
 import axios from "axios";
-import toast from "react-hot-toast";
 import { currentUser } from "../src/utils/auth";
 
 const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-axios.defaults.baseURL = backendUrl;
+
+const emitToast = (message, type = "success") => {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("hc_toast", { detail: { message, type } }));
+};
 
 export const AuthContext = createContext();
 
@@ -17,80 +20,72 @@ export const AuthProvider = ({ children }) => {
   });
   const [authUser, setAuthUser] = useState(null);
 
-  // Check if user is authenticated
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     const user = await currentUser();
     if (user) {
       setAuthUser(user);
     }
-  };
+  }, []);
 
-  //  Login / Signup
-  const login = async (state, credentials) => {
+  const login = useCallback(async (state, credentials) => {
     try {
-      const { data } = await axios.post(`/api/auth/${state}`, credentials);
+      const { data } = await axios.post(`${backendUrl}/api/auth/${state}`, credentials);
 
       if (data.success) {
-        setAuthUser(data.userData);
-        axios.defaults.headers.common["token"] = data.token;
+        setAuthUser(data.userData || data.user);
         setToken(data.token);
-        localStorage.setItem("token", data.token);
-        toast.success(data.message);
+        if (typeof window !== "undefined") localStorage.setItem("token", data.token);
+        emitToast(data.message || "Success", "success");
       } else {
-        toast.error(data.message);
+        emitToast(data.error || data.message || "Authentication failed", "error");
       }
     } catch (error) {
-      toast.error(error.message);
+      emitToast(error.response?.data?.error || error.message, "error");
     }
-  };
+  }, []);
 
-  // Logout
-  const logout = () => {
-    localStorage.removeItem("token");
+  const logout = useCallback(() => {
+    if (typeof window !== "undefined") localStorage.removeItem("token");
     setToken(null);
     setAuthUser(null);
-    axios.defaults.headers.common["token"] = null;
-    toast.success("Logged out successfully");
-  };
+    emitToast("Logged out successfully", "success");
+  }, []);
 
-  // Update profile
-  const updateProfile = async (body) => {
+  const updateProfile = useCallback(async (body) => {
     try {
-      const { data } = await axios.put("/api/auth/update-profile", body);
+      const activeToken =
+        typeof window !== "undefined" ? localStorage.getItem("token") : token;
+      const { data } = await axios.put(`${backendUrl}/api/auth/update-profile`, body, {
+        headers: activeToken ? { token: activeToken } : {},
+      });
 
       if (data.success) {
         setAuthUser(data.userData || data.user || null);
-        toast.success("Profile updated successfully");
+        emitToast("Profile updated successfully", "success");
         return true;
       } else {
-        toast.error(data.message || "Failed to update profile");
+        emitToast(data.error || data.message || "Failed to update profile", "error");
         return false;
       }
     } catch (error) {
-      toast.error(error.message);
+      emitToast(error.response?.data?.error || error.message, "error");
       return false;
     }
-  };
+  }, [token]);
 
-  // Run once on app load
   useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common["token"] = token;
-    }
     checkAuth();
-  }, []);
+  }, [checkAuth]);
 
   const value = {
     axios,
     authUser,
+    token,
     login,
     logout,
     updateProfile,
+    checkAuth,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

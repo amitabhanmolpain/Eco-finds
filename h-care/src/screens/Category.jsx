@@ -1,107 +1,186 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ShoppingCart, Package, Leaf, Tag, Trash2, Edit2 } from 'lucide-react';
+import { ArrowLeft, Search, Package, SlidersHorizontal, Tag } from 'lucide-react';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import ProductCard from '../components/ProductCard';
+import { StaggerContainer, StaggerItem } from '../components/MotionPrimitives';
 import { ProductContext } from '../../context/ProductContext';
+import productsData from '../constants/products';
 import { getCategoryImage } from '../utils/categoryImages';
+import { getProductKey } from '../utils/wishlist';
 
 const Category = () => {
   const { name } = useParams();
-  const { getProductsByCategory, loading } = useContext(ProductContext);
+  const decodedName = decodeURIComponent(name || '').replace(/_/g, ' ');
+  const { getProductsByCategory } = useContext(ProductContext);
   const [items, setItems] = useState([]);
+  const [query, setQuery] = useState('');
+  const [condition, setCondition] = useState('All');
+  const [sortBy, setSortBy] = useState('featured');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     const fetchCategoryProducts = async () => {
       if (!name) return;
-      
-      const decodedName = decodeURIComponent(name);
-      const results = await getProductsByCategory(decodedName);
-      setItems(results || []);
-    };
-    
-    fetchCategoryProducts();
-  }, [name]);
+      setLoading(true);
+      const target = decodeURIComponent(name).toLowerCase().replace(/\s+/g, '_');
 
-  const addToCart = (p) => {
-    try {
-      const raw = localStorage.getItem('hc_cart') || '[]';
-      const cart = JSON.parse(raw);
-      cart.push(p);
-      localStorage.setItem('hc_cart', JSON.stringify(cart));
-      window.dispatchEvent(new Event('hc_cart_updated'));
-      window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: `${p.product_title} added to cart`, type: 'success' } }));
-    } catch (e) {
-      // ignore
+      // Pull from API if available, and fall back / merge with curated local catalog
+      let apiItems = [];
+      try {
+        const res = await getProductsByCategory(decodeURIComponent(name));
+        if (Array.isArray(res)) apiItems = res;
+      } catch (err) {
+        console.warn('Unable to load API category products:', err);
+      }
+
+      const localItems = productsData.filter(
+        (p) => String(p.category || '').toLowerCase().replace(/\s+/g, '_') === target
+      );
+
+      const merged = [...apiItems, ...localItems].filter(
+        (p, idx, arr) => arr.findIndex((x) => getProductKey(x) === getProductKey(p)) === idx
+      );
+
+      if (active) {
+        setItems(merged);
+        setLoading(false);
+      }
+    };
+
+    fetchCategoryProducts();
+    return () => {
+      active = false;
+    };
+  }, [name, getProductsByCategory]);
+
+  const filtered = useMemo(() => {
+    let list = [...items];
+    if (query.trim()) {
+      const q = query.trim().toLowerCase();
+      list = list.filter((p) =>
+        (p.product_title || p.title || '').toLowerCase().includes(q)
+      );
     }
-  };
+    if (condition !== 'All') {
+      list = list.filter((p) => (p.condition || 'Used') === condition);
+    }
+    if (sortBy === 'price_asc') list.sort((a, b) => (a.price || 0) - (b.price || 0));
+    if (sortBy === 'price_desc') list.sort((a, b) => (b.price || 0) - (a.price || 0));
+    return list;
+  }, [items, query, condition, sortBy]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-emerald-50">
-      {/* Navbar */}
-      <nav className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-md px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Leaf className="text-emerald-600" size={28} />
-            <span className="text-2xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">EcoFinds</span>
-          </div>
-          <Link to="/" className="flex items-center gap-2 text-gray-700 hover:text-emerald-600 transition-colors">
-            <ArrowLeft size={20} />
-            <span>Back to Home</span>
-          </Link>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-[#F7F5F0] flex flex-col">
+      <Navbar />
 
-      {/* Header Section */}
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-200 p-8 mb-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl">
-              <Tag size={28} className="text-white" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-800 capitalize">Category: {decodeURIComponent(name).replace('_', ' ')}</h1>
-              <p className="text-gray-600 mt-1">Showing up to 10 items related to {decodeURIComponent(name).replace('_', ' ')}</p>
-            </div>
-          </div>
-        </div>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Editorial Category Hero Banner */}
+        <section className="relative rounded-[28px] overflow-hidden h-52 sm:h-64 mb-8 shadow-elevated border border-[#E4DFD5]">
+          <img
+            src={getCategoryImage(decodedName)}
+            alt={decodedName}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#071A14]/92 via-[#0B291F]/72 to-[#071A14]/25" />
 
-      <main className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {items.length === 0 && (
-          <div className="col-span-full bg-white rounded-2xl p-12 text-center shadow-xl border-2 border-dashed border-gray-300">
-            <Package className="mx-auto text-gray-400 mb-4" size={64} />
-            <div className="text-xl font-semibold text-gray-800 mb-2">No items found</div>
-            <div className="text-gray-600">No products available in this category.</div>
-          </div>
-        )}
-
-        {items.map(p => (
-          <div key={p._id} className="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-200 hover:shadow-xl transition-all transform hover:scale-[1.02] flex flex-col">
-            <Link to={`/product/${p._id}`} className="no-underline text-inherit flex-1 flex flex-col">
-              <div className="h-48 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative overflow-hidden group">
-                {p.image ? (
-                  <img src={p.image} alt={p.product_title} className="max-h-44 object-contain group-hover:scale-110 transition-transform duration-300" />
-                ) : (
-                  <img src={getCategoryImage(p.category)} alt={p.category} className="max-h-44 object-cover group-hover:scale-110 transition-transform duration-300" />
-                )}
-              </div>
-              <div className="p-4 flex flex-col flex-1">
-                <div className="font-bold text-gray-800 text-lg mb-2">{p.product_title}</div>
-                <div className="text-emerald-600 font-bold text-xl mb-2">₹{p.price}</div>
-                <div className="text-xs text-gray-500 mb-3 inline-block px-2 py-1 bg-gray-100 rounded-full w-fit capitalize">{p.category?.replace('_', ' ')}</div>
-              </div>
+          <div className="relative h-full p-7 sm:p-10 flex flex-col justify-between">
+            <Link
+              to="/home"
+              className="w-fit inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/20 border border-white/25 text-white text-xs font-bold hover:bg-white/30 no-underline"
+            >
+              <ArrowLeft size={14} />
+              Back to Explore
             </Link>
-            <div className="px-4 pb-4">
-              <button 
-                onClick={() => addToCart(p)} 
-                className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 px-4 py-2.5 rounded-lg font-semibold transition-all transform hover:scale-105 text-white flex items-center justify-center gap-2 shadow-md"
-              >
-                <ShoppingCart size={18} />
-                Add to Cart
-              </button>
+
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#7CD8B1] mb-1.5">
+                <Tag size={12} />
+                Curated Collection
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-extrabold text-white capitalize tracking-tight">
+                {decodedName}{' '}
+                <span className="font-editorial italic font-normal text-[#7CD8B1] text-[0.7em] ml-2">
+                  ({filtered.length})
+                </span>
+              </h1>
             </div>
           </div>
-        ))}
+        </section>
+
+        {/* Filter Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
+          <div className="relative flex-1 max-w-sm">
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C9992]" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Search in ${decodedName}...`}
+              className="eco-input pl-10 py-2.5 rounded-full text-sm"
+            />
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-white border border-[#DDD6C8] text-xs font-semibold text-[#2B3D35]">
+              <SlidersHorizontal size={13} className="text-[#0D6848]" />
+              <select
+                value={condition}
+                onChange={(e) => setCondition(e.target.value)}
+                className="bg-transparent outline-none cursor-pointer"
+              >
+                <option value="All">All conditions</option>
+                <option value="New">New</option>
+                <option value="Like New">Like New</option>
+                <option value="Used">Used</option>
+              </select>
+            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="px-4 py-2.5 rounded-full bg-white border border-[#DDD6C8] text-xs font-semibold text-[#2B3D35] outline-none cursor-pointer"
+            >
+              <option value="featured">Sort: Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-80 rounded-[22px] skeleton" />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="bg-white rounded-[26px] border border-dashed border-[#D3CBBF] p-14 text-center">
+            <Package className="mx-auto text-[#BFC7BE] mb-4" size={44} />
+            <h3 className="text-xl font-extrabold text-[#0B1F18] mb-2">No items in this view</h3>
+            <p className="text-sm text-[#64756D] mb-6">
+              Try clearing your filter or be the first to list an item in {decodedName}.
+            </p>
+            <Link
+              to="/add-listing"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B1F18] text-white text-sm font-bold no-underline hover:bg-[#0D6848]"
+            >
+              List an Item
+            </Link>
+          </div>
+        ) : (
+          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" stagger={0.05}>
+            {filtered.map((p) => (
+              <StaggerItem key={getProductKey(p)}>
+                <ProductCard product={p} />
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+        )}
       </main>
-      </div>
+
+      <Footer />
     </div>
   );
 };

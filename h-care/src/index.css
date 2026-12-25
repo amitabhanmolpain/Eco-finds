@@ -1,241 +1,168 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --black-gradient: linear-gradient(
-    144.39deg,
-    #ffffff -278.56%,
-    #6d6d6d -78.47%,
-    #11101d 91.61%
-  );
-  --card-shadow: 0px 20px 100px -10px rgba(66, 71, 91, 0.1);
+  --bg-cream: #F7F5F0;
+  --bg-sand: #EFECE5;
+  --ink: #0B1F18;
+  --ink-muted: #52635B;
+  --line: #E4DFD5;
+  --emerald: #108259;
+  --emerald-bright: #1CA26F;
+  --forest-deep: #071A14;
+  --card-shadow: 0 20px 50px -15px rgba(11, 31, 24, 0.14);
 }
 
-* {
-  scroll-behavior: smooth;
+html,
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
 }
 
-.text-gradient {
-  background: radial-gradient(
-    64.18% 64.18% at 71.16% 35.69%,
-    #def9fa 0.89%,
-    #bef3f5 17.23%,
-    #9dedf0 42.04%,
-    #7de7eb 55.12%,
-    #5ce1e6 71.54%,
-    #33bbcf 100%
-  );
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F0ECE3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C6BEB0;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #108259;
+}
+
+/* Editorial typography utilities */
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Static crisp surfaces */
+.glass-nav {
+  background: rgba(247, 245, 240, 0.96);
+}
+
+.glass-nav-scrolled {
+  background: rgba(255, 255, 255, 0.98);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(228, 223, 213, 0.9);
+}
+
+.glass-dark {
+  background: rgba(7, 26, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Subtle dot pattern */
+.noise-overlay {
+  background-image: radial-gradient(rgba(11, 31, 24, 0.035) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Editorial hero mesh background */
+.hero-mesh {
+  background:
+    radial-gradient(at 15% 15%, rgba(28, 162, 111, 0.14) 0px, transparent 50%),
+    radial-gradient(at 85% 20%, rgba(217, 107, 76, 0.09) 0px, transparent 48%),
+    radial-gradient(at 70% 85%, rgba(16, 130, 89, 0.11) 0px, transparent 52%),
+    linear-gradient(180deg, #F7F5F0 0%, #F2EFE7 100%);
+}
+
+.forest-mesh {
+  background:
+    radial-gradient(at 20% 20%, rgba(28, 162, 111, 0.28) 0px, transparent 52%),
+    radial-gradient(at 80% 10%, rgba(66, 190, 140, 0.18) 0px, transparent 46%),
+    radial-gradient(at 80% 90%, rgba(217, 107, 76, 0.15) 0px, transparent 50%),
+    linear-gradient(145deg, #071A14 0%, #0D2B21 55%, #071A14 100%);
+}
+
+/* Static skeleton placeholder */
+.skeleton {
+  background: #EAE5DC;
+}
+
+/* Hide horizontal scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Gradient text helpers */
+.text-gradient-eco {
+  background: linear-gradient(135deg, #0D6848 0%, #1CA26F 55%, #0B291F 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  text-fill-color: transparent;
 }
 
-.bg-blue-gradient {
-  background: linear-gradient(
-    157.81deg,
-    #def9fa -43.27%,
-    #bef3f5 -21.24%,
-    #9dedf0 12.19%,
-    #7de7eb 29.82%,
-    #5ce1e6 51.94%,
-    #33bbcf 90.29%
-  );
+.text-gradient-light {
+  background: linear-gradient(135deg, #D6F5E6 0%, #7CD8B1 50%, #F7F5F0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.bg-black-gradient {
-  background: linear-gradient(
-    144.39deg,
-    #ffffff -278.56%,
-    #6d6d6d -78.47%,
-    #11101d 91.61%
-  );
+/* Form input styling */
+.eco-input {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #DDD6C8;
+  border-radius: 14px;
+  padding: 0.78rem 1rem;
+  color: #0B1F18;
+  font-size: 0.94rem;
+  outline: none;
 }
 
-.bg-black-gradient-2 {
-  background: linear-gradient(
-    -168.39deg,
-    #ffffff -278.56%,
-    #6d6d6d -78.47%,
-    #11101d 91.61%
-  );
+.eco-input::placeholder {
+  color: #8C9992;
 }
 
-.bg-gray-gradient {
-  background: linear-gradient(
-    153.47deg,
-    rgba(255, 255, 255, 0) -341.94%,
-    #14101d 95.11%
-  );
+.eco-input:hover {
+  border-color: #BFC7BE;
 }
 
-.bg-discount-gradient {
-  background: linear-gradient(125.17deg, #272727 0%, #11101d 100%);
+.eco-input:focus {
+  border-color: #108259;
+  box-shadow: 0 0 0 3px rgba(16, 130, 89, 0.12);
 }
 
-.box-shadow {
-  box-shadow: 0px 20px 100px -10px rgba(66, 71, 91, 0.1);
+/* Static card surface */
+.eco-card {
+  background: #FFFFFF;
+  border: 1px solid #E7E2D8;
+  border-radius: 20px;
+  box-shadow: 0 2px 12px -4px rgba(11, 31, 24, 0.05);
 }
 
-.sidebar {
-  -webkit-animation: slide-top 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
-  animation: slide-top 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+.eco-card:hover {
+  border-color: #CFC7B8;
+  box-shadow: 0 10px 24px -12px rgba(11, 31, 24, 0.1);
 }
 
-@-webkit-keyframes slide-top {
-  0% {
-    -webkit-transform: translateY(100px);
-    transform: translateY(100px);
-  }
-  100% {
-    -webkit-transform: translateY(0);
-    transform: translateY(0);
-  }
-}
-
-@keyframes slide-top {
-  0% {
-    -webkit-transform: translateY(100px);
-    transform: translateY(100px);
-  }
-  100% {
-    -webkit-transform: translateY(0);
-    transform: translateY(0);
-  }
-}
-
-.feature-card:hover {
-  background: var(--black-gradient);
-  box-shadow: var(--card-shadow);
-}
-
-.feedback-container .feedback-card:last-child {
-  margin-right: 0px;
-}
-
-.feedback-card {
-  background: transparent;
-}
-
-.feedback-card:hover {
-  background: var(--black-gradient);
-}
-
-.blue__gradient {
-  background: linear-gradient(180deg, rgba(188, 165, 255, 0) 0%, #214d76 100%);
-  filter: blur(123px);
-}
-
-.pink__gradient {
-  background: linear-gradient(90deg, #f4c4f3 0%, #fc67fa 100%);
-  filter: blur(900px);
-}
-
-.white__gradient {
-  background: rgba(255, 255, 255, 0.6);
-  filter: blur(750px);
-}
-
-/* Feedback section styles */
-.feedback-marquee {
-  height: 100%;
-  overflow: hidden;
-  position: relative;
-}
-
-.feedback-track {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)); /* 4 columns */
-  gap: 40px; /* Gap between cards */
-  animation: marquee 25s linear infinite; /* Moderate speed */
-}
-
-/* Individual feedback card */
-.feedback-card {
-  flex: 0 0 auto;
-  width: 280px;
-  background: transparent;
-}
-
-.feedback-card > div {
-  background: #1A1A1A;
-  background-opacity: 0.9; /* Handled via bg-opacity-90 in JSX */
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease;
-}
-
-.feedback-card:hover > div {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
-}
-
-/* Marquee animation */
-@keyframes marquee {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-66.67%); /* Adjusted for 3 rows out of 6 total */
-  }
-}
-
-/* Pause animation on hover */
-.feedback-marquee:hover .feedback-track {
-  animation-play-state: paused;
-}
-
-/* Ensure smooth transition at loop point */
-.feedback-track {
-  will-change: transform; /* Optimize animation performance */
-  backface-visibility: hidden; /* Prevent flickering */
-}
-
-.green-gradient {
-  background-image: radial-gradient(
-    circle 1588px at -27.3% 144%,
-    rgba(255, 22, 22, 1) 0%,
-    rgba(0, 0, 0, 1) 43.4%,
-    rgba(0, 0, 0, 1) 65.8%,
-    rgba(255, 22, 22, 1) 100.2%
-  );
-}
-
-.typing {
-  display: inline-block;
-  white-space: nowrap;
-  overflow: hidden;
-  border-right: 3px solid; /* Blinking cursor effect */
-  animation: 
-    typing 3.5s steps(22, end) infinite, /* Typing animation loops indefinitely */
-    blink 0.75s step-end infinite; /* Blinking cursor */
-}
-
-/* Typing animation */
-@keyframes typing {
-  0% {
-    width: 0;
-  }
-  40% {
-    width: 100%; /* Type out fully */
-  }
-  60% {
-    width: 100%; /* Pause briefly at full width */
-  }
-  100% {
-    width: 0; /* Reset to start for loop */
-  }
-}
-
-/* Blinking cursor animation */
-@keyframes blink {
-  from, to {
-    border-color: transparent;
-  }
-  50% {
-    border-color: #5ce1e6; /* Match text-gradient's dominant color */
-  }
+/* Focus accessibility */
+:focus-visible {
+  outline: 2px solid #1CA26F;
+  outline-offset: 2px;
 }

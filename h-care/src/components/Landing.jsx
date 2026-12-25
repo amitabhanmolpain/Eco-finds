@@ -1,326 +1,844 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { Leaf, Target, Flame, Star, ShoppingCart, CheckCircle, Sparkles, Package, UserPlus, TrendingUp, ArrowRight } from 'lucide-react';
-import Navbar from "./Navbar";
+import React, { useState, useEffect, useMemo, useContext } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Leaf,
+  ArrowRight,
+  ArrowUpRight,
+  Sparkles,
+  Flame,
+  Star,
+  Heart,
+  SlidersHorizontal,
+  ShieldCheck,
+  Repeat,
+  Upload,
+  CheckCircle2,
+  Users,
+  TrendingUp,
+  Award,
+  Quote,
+} from 'lucide-react';
+import Navbar from './Navbar';
+import Footer from './Footer';
 import BannerCarousel from './BannerCarousel';
+import ProductCard from './ProductCard';
+import {
+  FadeIn,
+  StaggerContainer,
+  StaggerItem,
+  AnimatedCounter,
+  EASE_EDITORIAL,
+} from './MotionPrimitives';
 import productsData from '../constants/products';
-import { getCategoryImage, CATEGORY_IMAGES } from '../utils/categoryImages';
+import { CATEGORY_IMAGES } from '../utils/categoryImages';
+import { loadWishlist, getProductKey } from '../utils/wishlist';
+import { ProductContext } from '../../context/ProductContext';
 
-const CART_KEY = "hc_cart";
+const CART_KEY = 'hc_cart';
 const LISTINGS_KEY = 'hc_listings';
 
 function loadCart() {
   try {
-    return JSON.parse(localStorage.getItem(CART_KEY) || "[]");
-  } catch (e) {
+    return JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+  } catch {
     return [];
   }
-}
-
-function saveCart(cart) {
-  localStorage.setItem(CART_KEY, JSON.stringify(cart));
 }
 
 function loadListings() {
   try {
     return JSON.parse(localStorage.getItem(LISTINGS_KEY) || '[]');
-  } catch (e) {
+  } catch {
     return [];
   }
 }
 
-const LandingPage = () => {
-  const [cart, setCart] = useState(loadCart());
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+const marqueeItems = [
+  'Zero listing fees for students',
+  'Free campus pickup & verification',
+  'Save up to 70% vs retail prices',
+  'Earn Eco Points on every order',
+  '12,480+ kg CO₂ diverted by our community',
+  'Curated dorm & study essentials',
+];
 
-  // Load products from constants and localStorage (no API calls)
+const testimonials = [
+  {
+    quote: 'Furnished my entire hostel room for under ₹3,800 — desk, chair, kettle, and books. Everything looked almost brand new.',
+    name: 'Ananya Sharma',
+    role: 'CS Junior • NMIT',
+    initials: 'AS',
+    color: 'from-emerald-600 to-teal-700',
+  },
+  {
+    quote: 'Sold my textbooks and winter jacket in 48 hours right before graduation. Zero hassle and no commission fees.',
+    name: 'Rohan Mehta',
+    role: 'ECE Senior • Graduating',
+    initials: 'RM',
+    color: 'from-[#0B1F18] to-[#0D6848]',
+  },
+  {
+    quote: 'Finally a campus marketplace that feels thoughtfully designed and trustworthy instead of cluttered chat groups.',
+    name: 'Priya Nair',
+    role: 'Design Sophomore',
+    initials: 'PN',
+    color: 'from-[#D96B4C] to-[#C25537]',
+  },
+];
+
+const LandingPage = () => {
+  const { products: apiProducts } = useContext(ProductContext);
+  const [cart, setCart] = useState(loadCart);
+  const [products, setProducts] = useState(productsData);
+  const [wishlistIds, setWishlistIds] = useState(() => loadWishlist().map(getProductKey));
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [activeCondition, setActiveCondition] = useState('All');
+  const [sortBy, setSortBy] = useState('featured');
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(12);
+
   useEffect(() => {
-    const allProducts = [...productsData, ...loadListings()];
-    setProducts(allProducts);
-    setLoading(false);
+    const merged = [...(apiProducts || []), ...productsData, ...loadListings()];
+    const seen = new Set();
+    const deduped = merged.filter((item) => {
+      const k = getProductKey(item);
+      if (!k || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    setProducts(deduped);
+  }, [apiProducts]);
+
+  useEffect(() => {
+    const syncCart = () => setCart(loadCart());
+    const syncWish = () => setWishlistIds(loadWishlist().map(getProductKey));
+    const onFilterSaved = () => {
+      setShowSavedOnly(true);
+      setActiveCategory('All');
+    };
+    window.addEventListener('hc_cart_updated', syncCart);
+    window.addEventListener('hc_wishlist_updated', syncWish);
+    window.addEventListener('hc_filter_saved', onFilterSaved);
+    return () => {
+      window.removeEventListener('hc_cart_updated', syncCart);
+      window.removeEventListener('hc_wishlist_updated', syncWish);
+      window.removeEventListener('hc_filter_saved', onFilterSaved);
+    };
   }, []);
 
-  useEffect(() => {
-    saveCart(cart);
-  }, [cart]);
-
   const addToCart = (p) => {
-    setCart((c) => {
-      const next = [...c, p];
-      try {
-        localStorage.setItem('hc_cart', JSON.stringify(next));
-        window.dispatchEvent(new Event('hc_cart_updated'));
-        // custom toast event
-        window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: `${p.title} added to cart`, type: 'success' } }));
-      } catch (e) {}
-      return next;
-    });
+    const next = [...loadCart(), p];
+    setCart(next);
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event('hc_cart_updated'));
+      window.dispatchEvent(
+        new CustomEvent('hc_toast', {
+          detail: {
+            message:`${p.product_title || p.title} added to bag`,
+            type: 'success',
+          },
+        })
+      );
+    } catch (err) {
+      console.warn('Unable to save cart:', err);
+    }
   };
 
-  if (loading) {
-    return (
-      <div className="bg-gray-900 text-white min-h-screen font-sans pt-4">
-        <Navbar />
-        <div className="flex items-center justify-center h-64">
-          <div className="text-xl">Loading products...</div>
-        </div>
-      </div>
-    );
-  }
+  const categories = useMemo(() => {
+    return Object.entries(CATEGORY_IMAGES).map(([name, image]) => {
+      const normalized = name.toLowerCase().replace(/\s+/g, '_');
+      const count = products.filter((p) => {
+        const pc = String(p.category || '').toLowerCase().replace(/\s+/g, '_');
+        return pc === normalized;
+      }).length;
+      return { id: name, name, image, count };
+    });
+  }, [products]);
 
-  // For demo purposes, create categories from available products
-  const categories = Object.entries(CATEGORY_IMAGES).map(([name, image]) => ({
-    id: name,
-    name: name,
-    image: image
-  }));
+  const filterTabs = useMemo(() => {
+    const cats = ['All', 'Furniture', 'Clothes', 'Kitchen Appliances', 'Study Material', 'Beddings', 'Electronics'];
+    return cats;
+  }, []);
 
-  // Curated sections - simple approach for integration
-  const recentProducts = products.slice(0, 6);
-  const trending = recentProducts.slice(0, 3);
-  const featured = recentProducts.slice(3, 6);
+  const trending = useMemo(() => {
+    const flagged = products.filter((p) => p.trending);
+    return (flagged.length >= 4 ? flagged : products).slice(0, 4);
+  }, [products]);
 
-  // Eco points demo: 100 points per purchase
-  const ecoPoints = cart.length * 100;
+  const filteredProducts = useMemo(() => {
+    let list = [...products];
+
+    if (showSavedOnly) {
+      list = list.filter((p) => wishlistIds.includes(getProductKey(p)));
+    }
+
+    if (activeCategory !== 'All') {
+      const target = activeCategory.toLowerCase().replace(/\s+/g, '_');
+      list = list.filter(
+        (p) => String(p.category || '').toLowerCase().replace(/\s+/g, '_') === target
+      );
+    }
+
+    if (activeCondition !== 'All') {
+      list = list.filter((p) => (p.condition || 'Used') === activeCondition);
+    }
+
+    switch (sortBy) {
+      case 'price_asc':
+        list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+        break;
+      case 'price_desc':
+        list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+        break;
+      case 'title':
+        list.sort((a, b) =>
+          String(a.product_title || a.title || '').localeCompare(
+            String(b.product_title || b.title || '')
+          )
+        );
+        break;
+      default:
+        break;
+    }
+
+    return list;
+  }, [products, activeCategory, activeCondition, sortBy, showSavedOnly, wishlistIds]);
+
+  const ecoPoints = cart.length * 120 + 240;
+  const savedRupees = cart.reduce((s, p) => s + Math.round((Number(p.price) || 0) * 0.65), 0);
+  const co2Saved = Math.max(4.5, Math.round(cart.length * 3.8 * 10) / 10 + 4.5);
+  const tierProgress = Math.min(100, Math.round((ecoPoints % 1000) / 10));
+  const tierName = ecoPoints >= 1000 ? 'Forest Guardian' : ecoPoints >= 500 ? 'Green Sprout' : 'Eco Seedling';
+
+  const heroFeaturedA = products[0];
+  const heroFeaturedB = products[10] || products[1];
+
+  const scrollToCatalog = () => {
+    const el = document.getElementById('marketplace-catalog');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <div className="bg-gradient-to-br from-gray-50 via-blue-50 to-emerald-50 text-gray-900 min-h-screen font-sans">
+    <div id="top" className="min-h-screen bg-[#F7F5F0] text-[#0B1F18] flex flex-col">
+      {/* Top Announcement Bar (static, crisp, zero CPU loop) */}
+      <div className="bg-[#0B1F18] text-[#D6F5E6] py-2 border-b border-emerald-950">
+        <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 text-[11px] font-semibold tracking-[0.06em] uppercase">
+          {marqueeItems.slice(0, 3).map((item, idx) => (
+            <span key={idx} className="inline-flex items-center gap-2">
+              <Sparkles size={11} className="text-[#42BE8C]" />
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        {/* Enhanced Hero / Banner */}
-        <section className="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 rounded-2xl p-8 mb-8 shadow-xl">
-          <div className="flex flex-col md:flex-row items-center gap-8">
-            <div className="flex-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/30 backdrop-blur-sm rounded-full text-sm font-semibold mb-4 text-white">
-                <Sparkles size={16} />
-                Sustainable Shopping
-              </div>
-              <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4 text-white">EcoFinds — Affordable essentials for students</h1>
-              <p className="text-lg text-white/95 mb-6">Starter packs, second-hand furniture, books and electronics — curated for students and newcomers.</p>
-              <div className="flex gap-4 flex-wrap">
-                <button className="bg-white text-emerald-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg flex items-center gap-2">
-                  <ShoppingCart size={20} />
-                  Shop Starter Packs
-                </button>
-                <button className="border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-all backdrop-blur-sm flex items-center gap-2">
-                  <Leaf size={20} />
-                  Learn More
-                </button>
-              </div>
-            </div>
+      <main className="flex-1">
+        {/* ================= EDITORIAL HERO ================= */}
+        <section className="relative hero-mesh overflow-hidden border-b border-[#E7E2D8]">
+          <div className="pointer-events-none absolute inset-0 noise-overlay opacity-50" />
 
-            <div className="w-full md:w-64 bg-white rounded-2xl p-6 shadow-xl">
-              <div className="text-center">
-                <div className="flex justify-center mb-2">
-                  <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center">
-                    <Leaf size={32} className="text-white" />
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
+            <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+              {/* Left Copy */}
+              <div className="lg:col-span-7 space-y-7">
+                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white border border-[#E0DACD] shadow-sm text-xs font-bold text-[#0D6848]">
+                  <span className="inline-flex rounded-full h-2 w-2 bg-[#108259]" />
+                  Circular Campus Marketplace • Season &apos;26
+                </div>
+
+                <h1 className="text-[42px] xs:text-[52px] sm:text-[64px] lg:text-[72px] font-extrabold text-[#0B1F18] leading-[1.02] tracking-[-0.03em]">
+                  Give great things a{' '}
+                  <span className="font-editorial italic font-normal text-[#0D6848] block sm:inline">
+                    second chapter.
+                  </span>
+                </h1>
+
+                <p className="text-base sm:text-lg text-[#4B5D55] leading-relaxed max-w-xl">
+                  Discover thoughtfully curated pre-loved furniture, electronics, textbooks, and wardrobe staples from verified students — priced honestly for campus life.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={scrollToCatalog}
+                    className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm tracking-wide shadow-elevated"
+                  >
+                    Explore Marketplace
+                    <ArrowRight size={17} />
+                  </button>
+                  <Link
+                    to="/add-listing"
+                    className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-white hover:bg-[#EFECE5] text-[#0B1F18] font-bold text-sm border border-[#DDD6C8] shadow-sm no-underline"
+                  >
+                    Start Selling
+                    <ArrowUpRight size={17} className="text-[#0D6848]" />
+                  </Link>
+                </div>
+
+                {/* Social Proof Strip */}
+                <div className="flex flex-wrap items-center gap-5 pt-4 border-t border-[#E4DFD5]/80 max-w-lg">
+                  <div className="flex -space-x-2.5">
+                    {['AK', 'SR', 'PN', 'VD'].map((init, i) => (
+                      <div
+                        key={init}
+                        className="w-9 h-9 rounded-full ring-2 ring-[#F7F5F0] flex items-center justify-center text-[11px] font-bold text-white shadow-sm"
+                        style={{
+                          background: ['#0D6848', '#1CA26F', '#D96B4C', '#0B1F18'][i],
+                        }}
+                      >
+                        {init}
+                      </div>
+                    ))}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1 text-amber-500">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} size={13} className="fill-current" />
+                      ))}
+                      <span className="ml-1 text-xs font-extrabold text-[#0B1F18]">4.9/5</span>
+                    </div>
+                    <p className="text-xs text-[#5B6C64] font-medium">
+                      Trusted by 2,400+ campus buyers &amp; sellers
+                    </p>
                   </div>
                 </div>
-                <div className="text-xl font-semibold mb-1 text-gray-800">Eco Points</div>
-                <div className="text-4xl font-bold mb-2 text-emerald-600">{ecoPoints}</div>
-                <div className="text-sm text-gray-600">You saved ₹{ecoPoints * 10}</div>
-                <div className="mt-4 pt-4 border-t border-gray-200 text-xs text-gray-500">Keep shopping to earn more!</div>
+              </div>
+
+              {/* Right Layered Editorial Collage (static, zero float lag) */}
+              <div className="lg:col-span-5 relative">
+                <div className="relative mx-auto max-w-md lg:max-w-none">
+                  {/* Main Hero Card */}
+                  <div className="relative rounded-[28px] overflow-hidden shadow-elevated border border-white/80 bg-white aspect-[4/4.3]">
+                    <img
+                      src="/images/hero-studio.jpg"
+                      alt="Curated living space"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#071A14]/75 via-[#071A14]/10 to-transparent" />
+
+                    {/* Caption pill inside photo */}
+                    {heroFeaturedA && (
+                      <Link
+                        to={`/product/${heroFeaturedA.id}`}
+                        className="absolute left-5 right-5 bottom-5 glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 no-underline hover:bg-white group"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0D6848]">
+                            Editor&apos;s Pick
+                          </div>
+                          <div className="text-sm font-extrabold text-[#0B1F18] truncate">
+                            {heroFeaturedA.title}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-base font-extrabold text-[#0B1F18] tabular-nums">
+                            ₹{heroFeaturedA.price}
+                          </span>
+                          <span className="w-8 h-8 rounded-full bg-[#0B1F18] text-white flex items-center justify-center group-hover:bg-[#108259]">
+                            <ArrowUpRight size={15} />
+                          </span>
+                        </div>
+                      </Link>
+                    )}
+                  </div>
+
+                  {/* Mini Product Card */}
+                  {heroFeaturedB && (
+                    <div className="hidden sm:block absolute -top-5 -right-5 w-44 bg-white rounded-2xl p-2.5 shadow-elevated border border-[#EAE5DC]">
+                      <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F2EFE8] mb-2">
+                        <img
+                          src={heroFeaturedB.image}
+                          alt={heroFeaturedB.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="px-1">
+                        <div className="text-[11px] font-bold text-[#0B1F18] truncate">{heroFeaturedB.title}</div>
+                        <div className="flex items-center justify-between mt-0.5">
+                          <span className="text-xs font-extrabold text-[#0D6848] tabular-nums">₹{heroFeaturedB.price}</span>
+                          <span className="text-[10px] font-semibold text-[#78877F]">Like New</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Live Eco Points Widget */}
+                  <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-7 sm:-left-8 w-full sm:w-64 rounded-2xl forest-mesh text-white p-4 shadow-elevated border border-emerald-400/20">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-xl bg-emerald-400/20 flex items-center justify-center">
+                          <Leaf size={16} className="text-[#7CD8B1]" />
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7CD8B1]">
+                            {tierName}
+                          </div>
+                          <div className="text-xs text-white/70">Your Eco Impact</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xl font-extrabold tabular-nums leading-none">{ecoPoints}</div>
+                        <div className="text-[10px] text-white/60 mt-0.5">pts</div>
+                      </div>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-white/15 overflow-hidden mb-2.5">
+                      <div
+                        style={{ width:`${tierProgress}%` }}
+                        className="h-full rounded-full bg-gradient-to-r from-[#42BE8C] to-[#B0EAD0]"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-white/75 tabular-nums">
+                      <span>~{co2Saved} kg CO₂ saved</span>
+                      <span className="text-[#7CD8B1] font-semibold">₹{savedRupees} off retail</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Enhanced Category Slider */}
-        <section className="mb-8">
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2 text-gray-800">
-            <Target size={28} className="text-emerald-600" />
-            Browse by Category
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {categories.map((c) => (
-              <Link 
-                key={c.id} 
-                to={`/category/${encodeURIComponent(c.name)}`} 
-                className="bg-white rounded-xl p-4 text-center no-underline hover:shadow-xl transition-all transform hover:scale-[1.02] border border-gray-200"
+        {/* ================= ANIMATED KPI STATS ================= */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 relative z-10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            {[
+              { icon: Repeat, label: 'Items Rehomed', value: 4820, suffix: '+', color: 'text-[#0D6848] bg-emerald-50' },
+              { icon: Users, label: 'Active Students', value: 2450, suffix: '+', color: 'text-[#0B1F18] bg-[#EFECE5]' },
+              { icon: TrendingUp, label: 'Average Savings', value: 64, suffix: '%', color: 'text-[#C25537] bg-orange-50' },
+              { icon: Award, label: 'CO₂ Prevented', value: 12480, suffix: ' kg', color: 'text-[#0D6848] bg-teal-50' },
+            ].map((stat, i) => {
+              const Icon = stat.icon;
+              return (
+                <FadeIn key={stat.label} delay={i * 0.06}>
+                  <div className="bg-white rounded-2xl border border-[#E6E0D5] p-5 shadow-soft hover:shadow-elevated flex items-center gap-4">
+                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${stat.color}`}>
+                      <Icon size={20} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] leading-tight">
+                        <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                      </div>
+                      <div className="text-xs font-medium text-[#64756D] truncate">{stat.label}</div>
+                    </div>
+                  </div>
+                </FadeIn>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ================= EDITORIAL CATEGORIES ================= */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
+          <FadeIn>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#0D6848] mb-2">
+                  Curated Aisles
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1F18]">
+                  Browse by{' '}
+                  <span className="font-editorial italic font-normal text-[#0D6848]">category</span>
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveCategory('All');
+                  setShowSavedOnly(false);
+                  scrollToCatalog();
+                }}
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B1F18] hover:text-[#0D6848] self-start sm:self-auto"
               >
-                <div className="w-full h-28 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg mb-3 flex items-center justify-center overflow-hidden">
-                  <img src={c.image} alt={c.name} className="max-h-24 object-cover group-hover:scale-110 transition-transform duration-300" />
-                </div>
-                <div className="text-sm font-semibold text-gray-800 capitalize">{c.name.replace('_', ' ')}</div>
-              </Link>
-            ))}
-          </div>
-        </section>
+                View all items
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          </FadeIn>
 
-        {/* Enhanced Trending Products */}
-        <section className="mb-8">
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2 text-gray-800">
-            <Flame size={28} className="text-red-500" />
-            Trending Now
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {trending.map(p => (
-              <Link key={p.id} to={`/product/${p.id}`} className="bg-white rounded-xl overflow-hidden flex flex-col no-underline hover:shadow-xl transition-all transform hover:scale-[1.02] border border-gray-200">
-                <div className="h-48 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative overflow-hidden group">
-                  {p.image ? (
-                    <img src={p.image} alt={p.title} className="max-h-44 object-contain group-hover:scale-110 transition-transform duration-300" />
-                  ) : (
-                    <Package size={64} className="text-gray-300" />
-                  )}
-                  <div className="absolute top-3 right-3 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs px-3 py-1 rounded-full font-semibold flex items-center gap-1 shadow-md">
-                    <Flame size={14} />
-                    Hot
+          <StaggerContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5" stagger={0.04}>
+            {categories.map((cat) => (
+              <StaggerItem key={cat.id}>
+                <Link
+                  to={`/category/${encodeURIComponent(cat.name)}`}
+                  className="group relative block rounded-2xl overflow-hidden aspect-[4/4.6] bg-[#0B1F18] no-underline shadow-soft hover:shadow-elevated border border-[#E6E0D5]"
+                >
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#071A14]/90 via-[#071A14]/25 to-transparent" />
+                  <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/25 flex items-center justify-center text-white opacity-0 group-hover:opacity-100">
+                    <ArrowUpRight size={13} />
                   </div>
-                </div>
-                <div className="p-4 flex flex-col flex-1">
-                  <div className="font-bold text-gray-800 text-lg mb-1">{p.title}</div>
-                  <div className="text-emerald-600 font-bold text-xl mb-2">₹{p.price}</div>
-                  <div className="text-xs text-gray-500 mb-3 inline-block px-2 py-1 bg-gray-100 rounded-full w-fit">{p.category}</div>
-                  <div className="mt-auto flex items-center justify-between gap-2">
-                    <button onClick={(e) => { e.preventDefault(); addToCart(p); }} className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 px-4 py-2 rounded-lg font-semibold transition-all transform hover:scale-105 flex items-center justify-center gap-2 text-white shadow-md">
-                      <ShoppingCart size={18} />
-                      Add
-                    </button>
-                    <div className="text-xs text-emerald-600 font-semibold px-3 py-2 bg-emerald-50 rounded-lg flex items-center gap-1">
-                      <CheckCircle size={14} />
-                      Available
+                  <div className="absolute inset-x-3 bottom-3">
+                    <div className="text-[13px] font-bold text-white leading-tight capitalize">
+                      {cat.name}
+                    </div>
+                    <div className="text-[10px] font-medium text-[#B0EAD0] mt-0.5 tabular-nums">
+                      {cat.count > 0 ?`${cat.count} items` : 'Explore'}
                     </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </section>
 
-        {/* Banner Carousel between sections */}
-        <section className="mb-6">
-          <BannerCarousel />
-        </section>
-
-        {/* Enhanced Featured Products */}
-        <section className="mb-8">
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2 text-gray-800">
-            <Star size={28} className="text-amber-500" />
-            Featured Products
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featured.map(p => (
-              <Link key={p.id} to={`/product/${p.id}`} className="bg-white rounded-xl overflow-hidden flex flex-col no-underline hover:shadow-xl transition-all transform hover:scale-[1.02] border border-gray-200">
-                <div className="h-48 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative overflow-hidden group">
-                  {p.image ? (
-                    <img src={p.image} alt={p.title} className="max-h-44 object-contain group-hover:scale-110 transition-transform duration-300" />
-                  ) : (
-                    <Package size={64} className="text-gray-300" />
-                  )}
-                  <div className="absolute top-3 right-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs px-3 py-1 rounded-full font-semibold flex items-center gap-1 shadow-md">
-                    <Star size={14} />
-                    Featured
-                  </div>
+        {/* ================= TRENDING SHOWCASE ================= */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
+          <FadeIn>
+            <div className="flex items-end justify-between gap-4 mb-8">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#C25537] mb-2">
+                  <Flame size={13} />
+                  Most Wanted
                 </div>
-                <div className="p-4 flex flex-col flex-1">
-                  <div className="font-bold text-gray-800 text-lg mb-1">{p.title}</div>
-                  <div className="text-emerald-600 font-bold text-xl mb-2">₹{p.price}</div>
-                  <div className="text-xs text-gray-500 mb-3 inline-block px-2 py-1 bg-gray-100 rounded-full w-fit">{p.category}</div>
-                  <div className="mt-auto flex items-center justify-between gap-2">
-                    <button onClick={(e) => { e.preventDefault(); addToCart(p); }} className="flex-1 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 px-4 py-2 rounded-lg font-semibold transition-all transform hover:scale-105 text-white flex items-center justify-center gap-2 shadow-md">
-                      <ShoppingCart size={18} />
-                      Add
-                    </button>
-                    <div className="text-xs text-blue-600 font-semibold px-3 py-2 bg-blue-50 rounded-lg flex items-center gap-1">
-                      <Sparkles size={14} />
-                      Featured
+                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1F18]">
+                  Trending on{' '}
+                  <span className="font-editorial italic font-normal text-[#0D6848]">campus</span>
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={scrollToCatalog}
+                className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold text-[#0B1F18] hover:text-[#0D6848]"
+              >
+                See full catalog
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          </FadeIn>
+
+          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" stagger={0.07}>
+            {trending.map((p) => (
+              <StaggerItem key={getProductKey(p)}>
+                <ProductCard product={p} onAddToCart={addToCart} />
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+        </section>
+
+        {/* ================= CAMPAIGN BANNER CAROUSEL ================= */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
+          <FadeIn>
+            <BannerCarousel />
+          </FadeIn>
+        </section>
+
+        {/* ================= FULL INTERACTIVE CATALOG ================= */}
+        <section id="marketplace-catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 scroll-mt-24">
+          <FadeIn>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#0D6848] mb-2">
+                  <Sparkles size={13} />
+                  Full Catalog
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1F18]">
+                  Explore{' '}
+                  <span className="font-editorial italic font-normal text-[#0D6848]">
+                    {showSavedOnly ? 'your saved finds' : 'everything available'}
+                  </span>
+                </h2>
+              </div>
+
+              {/* Sort & Condition Controls */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowSavedOnly((v) => !v)}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold border ${
+                    showSavedOnly
+                      ? 'bg-[#D96B4C] border-[#D96B4C] text-white shadow-sm'
+                      : 'bg-white border-[#DDD6C8] text-[#2B3D35] hover:border-[#D96B4C]/50'
+                  }`}
+                >
+                  <Heart size={14} className={showSavedOnly ? 'fill-current' : ''} />
+                  Saved ({wishlistIds.length})
+                </button>
+
+                <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-[#DDD6C8] text-xs font-semibold text-[#2B3D35]">
+                  <SlidersHorizontal size={13} className="text-[#0D6848]" />
+                  <select
+                    value={activeCondition}
+                    onChange={(e) => setActiveCondition(e.target.value)}
+                    aria-label="Filter by condition"
+                    className="bg-transparent outline-none cursor-pointer pr-1"
+                  >
+                    <option value="All">Any condition</option>
+                    <option value="New">New</option>
+                    <option value="Like New">Like New</option>
+                    <option value="Used">Used</option>
+                  </select>
+                </div>
+
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  aria-label="Sort products"
+                  className="px-4 py-2.5 rounded-full bg-white border border-[#DDD6C8] text-xs font-semibold text-[#2B3D35] outline-none cursor-pointer hover:border-[#108259]"
+                >
+                  <option value="featured">Sort: Featured</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="title">Alphabetical (A–Z)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Category Filter Pills (instant switch, zero layout-reflow lag) */}
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-7">
+              {filterTabs.map((tab) => {
+                const active = activeCategory === tab && !showSavedOnly;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => {
+                      setShowSavedOnly(false);
+                      setActiveCategory(tab);
+                      setVisibleCount(12);
+                    }}
+                    className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold ${
+                      active
+                        ? 'bg-[#0B1F18] text-white shadow-sm'
+                        : 'text-[#44564E] hover:text-[#0B1F18] bg-white border border-[#E4DFD5]'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                );
+              })}
+              <span className="ml-auto hidden sm:inline text-xs font-semibold text-[#6B7A72] tabular-nums shrink-0 pl-3">
+                Showing {Math.min(visibleCount, filteredProducts.length)} of {filteredProducts.length}
+              </span>
+            </div>
+          </FadeIn>
+
+          {filteredProducts.length === 0 ? (
+            <div className="bg-white rounded-[26px] border border-dashed border-[#D3CBBF] p-14 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-[#F2EFE8] flex items-center justify-center mx-auto mb-4 text-[#8C9992]">
+                {showSavedOnly ? <Heart size={28} /> : <Leaf size={28} />}
+              </div>
+              <h3 className="text-xl font-extrabold text-[#0B1F18] mb-2">
+                {showSavedOnly ? 'No saved items yet' : 'No matching items found'}
+              </h3>
+              <p className="text-sm text-[#64756D] max-w-sm mx-auto mb-6">
+                {showSavedOnly
+                  ? 'Tap the heart icon on any product to build your personal wishlist.'
+                  : 'Try resetting your filters or explore another category.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSavedOnly(false);
+                  setActiveCategory('All');
+                  setActiveCondition('All');
+                }}
+                className="px-6 py-2.5 rounded-full bg-[#0B1F18] text-white text-sm font-bold hover:bg-[#0D6848]"
+              >
+                Show All Items
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {filteredProducts.slice(0, visibleCount).map((p) => (
+                <ProductCard key={getProductKey(p)} product={p} onAddToCart={addToCart} variant="featured" />
+              ))}
+            </div>
+          )}
+
+          {filteredProducts.length > visibleCount && (
+            <div className="mt-10 text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + 12)}
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#0B1F18] text-[#0B1F18] hover:text-white border border-[#CFC7B7] font-bold text-sm shadow-soft"
+              >
+                Load More Items ({filteredProducts.length - visibleCount} remaining)
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          )}
+        </section>
+
+        {/* ================= HOW IT WORKS ================= */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24">
+          <FadeIn>
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#0D6848] mb-2">
+                Simple &amp; Circular
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1F18]">
+                How EcoFinds{' '}
+                <span className="font-editorial italic font-normal text-[#0D6848]">works</span>
+              </h2>
+            </div>
+          </FadeIn>
+
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6" stagger={0.1}>
+            {[
+              {
+                step: '01',
+                icon: Upload,
+                title: 'List in 60 seconds',
+                desc: 'Snap a photo, set a fair student price, and describe its condition. Zero listing fees ever.',
+              },
+              {
+                step: '02',
+                icon: ShieldCheck,
+                title: 'Connect securely',
+                desc: 'Verified campus members browse, save favorites, and place orders directly with transparent pickup details.',
+              },
+              {
+                step: '03',
+                icon: Leaf,
+                title: 'Reuse & earn points',
+                desc: 'Every purchase prevents landfill waste, saves you cash, and levels up your Eco Impact tier.',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <StaggerItem key={item.step}>
+                  <div className="eco-card p-8 h-full relative overflow-hidden group">
+                    <span className="font-mono text-5xl font-bold text-[#EFECE5] group-hover:text-emerald-100 absolute top-5 right-6 select-none">
+                      {item.step}
+                    </span>
+                    <div className="w-12 h-12 rounded-2xl bg-[#EEFBF5] border border-emerald-200/70 flex items-center justify-center text-[#0D6848] mb-6 relative z-10">
+                      <Icon size={22} />
                     </div>
+                    <h3 className="text-xl font-extrabold text-[#0B1F18] mb-2.5 relative z-10">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[#5A6B63] leading-relaxed relative z-10">
+                      {item.desc}
+                    </p>
                   </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerContainer>
         </section>
 
-        {/* Membership & Seller Benefits Banner */}
-        <section className="mt-8 mb-8">
+        {/* ================= DUAL EDITORIAL CTA ================= */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24">
           <div className="grid md:grid-cols-2 gap-6">
-            {/* Join as Member Banner */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-purple-600 via-indigo-600 to-blue-600 rounded-2xl p-8 shadow-2xl">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
-              <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full translate-y-24 -translate-x-24"></div>
-              
-              <div className="relative z-10">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                    <UserPlus size={24} className="text-white" />
+            <FadeIn>
+              <div className="relative h-full overflow-hidden rounded-[28px] forest-mesh p-8 sm:p-10 text-white shadow-elevated group">
+                <div className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl" />
+                <div className="relative z-10 flex flex-col h-full">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#7CD8B1] text-xs font-bold w-fit mb-6">
+                    <Users size={13} />
+                    Community Perks
                   </div>
-                  <h3 className="text-2xl font-bold text-white">Join as a Member</h3>
+                  <h3 className="text-3xl sm:text-4xl font-extrabold leading-[1.08] mb-3">
+                    Join our circular{' '}
+                    <span className="font-editorial italic font-normal text-[#7CD8B1]">community</span>
+                  </h3>
+                  <p className="text-sm text-white/75 leading-relaxed mb-7 max-w-md">
+                    Unlock early access to move-out drops, faster Eco Point rewards, and exclusive campus bundles.
+                  </p>
+                  <ul className="space-y-2.5 mb-8 text-sm text-white/90">
+                    {['Early access to curated drops', 'Verified student-only pricing', 'Accelerated Eco Impact badges'].map((txt) => (
+                      <li key={txt} className="flex items-center gap-2.5">
+                        <CheckCircle2 size={17} className="text-[#42BE8C] shrink-0" />
+                        {txt}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    to="/signup"
+                    className="mt-auto w-fit inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#0B1F18] hover:bg-[#D6F5E6] font-bold text-sm no-underline shadow-lg"
+                  >
+                    Create Free Account
+                    <ArrowRight size={16} />
+                  </Link>
                 </div>
-                
-                <p className="text-white/90 mb-6 text-lg">Receive exclusive benefits and be part of our eco-friendly community</p>
-                
-                <ul className="space-y-3 mb-6">
-                  <li className="flex items-center gap-2 text-white/95">
-                    <CheckCircle size={20} className="text-emerald-300" />
-                    <span>Early access to new products</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-white/95">
-                    <CheckCircle size={20} className="text-emerald-300" />
-                    <span>Exclusive member discounts</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-white/95">
-                    <CheckCircle size={20} className="text-emerald-300" />
-                    <span>Earn eco points faster</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-white/95">
-                    <CheckCircle size={20} className="text-emerald-300" />
-                    <span>Priority customer support</span>
-                  </li>
-                </ul>
-                
-                <Link to="/signup" className="inline-flex items-center gap-2 bg-white text-purple-700 px-6 py-3 rounded-lg font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg no-underline">
-                  Join Now
-                  <ArrowRight size={20} />
-                </Link>
               </div>
-            </div>
+            </FadeIn>
 
-            {/* List Your Products Banner */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-600 rounded-2xl p-8 shadow-2xl">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
-              <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full translate-y-24 -translate-x-24"></div>
-              
-              <div className="relative z-10">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                    <TrendingUp size={24} className="text-white" />
+            <FadeIn delay={0.1}>
+              <div className="relative h-full overflow-hidden rounded-[28px] bg-[#EFECE5] border border-[#DFD8CB] p-8 sm:p-10 text-[#0B1F18] shadow-soft group">
+                <div className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#D96B4C]/15 blur-3xl" />
+                <div className="relative z-10 flex flex-col h-full">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D96B4C]/12 border border-[#D96B4C]/25 text-[#C25537] text-xs font-bold w-fit mb-6">
+                    <TrendingUp size={13} />
+                    Sell With Zero Fees
                   </div>
-                  <h3 className="text-2xl font-bold text-white">List Your Products</h3>
+                  <h3 className="text-3xl sm:text-4xl font-extrabold leading-[1.08] mb-3">
+                    Turn dorm clutter into{' '}
+                    <span className="font-editorial italic font-normal text-[#C25537]">instant cash</span>
+                  </h3>
+                  <p className="text-sm text-[#54655D] leading-relaxed mb-7 max-w-md">
+                    Don&apos;t toss perfectly good furniture, jackets, or books. Pass them to someone who needs them today.
+                  </p>
+                  <ul className="space-y-2.5 mb-8 text-sm text-[#24362E]">
+                    {['100% of earnings stay with you', 'Reach local buyers instantly', 'Effortless listing management'].map((txt) => (
+                      <li key={txt} className="flex items-center gap-2.5">
+                        <CheckCircle2 size={17} className="text-[#C25537] shrink-0" />
+                        {txt}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    to="/add-listing"
+                    className="mt-auto w-fit inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#0B1F18] text-white hover:bg-[#0D6848] font-bold text-sm no-underline shadow-lg"
+                  >
+                    List Your First Item
+                    <ArrowRight size={16} />
+                  </Link>
                 </div>
-                
-                <p className="text-white/90 mb-6 text-lg">Start selling on EcoFinds and reach thousands of eco-conscious buyers</p>
-                
-                <ul className="space-y-3 mb-6">
-                  <li className="flex items-center gap-2 text-white/95">
-                    <CheckCircle size={20} className="text-amber-300" />
-                    <span>Zero listing fees</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-white/95">
-                    <CheckCircle size={20} className="text-amber-300" />
-                    <span>Reach local students & newcomers</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-white/95">
-                    <CheckCircle size={20} className="text-amber-300" />
-                    <span>Easy product management</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-white/95">
-                    <CheckCircle size={20} className="text-amber-300" />
-                    <span>Promote sustainability together</span>
-                  </li>
-                </ul>
-                
-                <Link to="/add-listing" className="inline-flex items-center gap-2 bg-white text-emerald-700 px-6 py-3 rounded-lg font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg no-underline">
-                  Start Selling
-                  <ArrowRight size={20} />
-                </Link>
+              </div>
+            </FadeIn>
+          </div>
+        </section>
+
+        {/* ================= TESTIMONIALS ================= */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24">
+          <FadeIn>
+            <div className="flex items-end justify-between gap-4 mb-8">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#0D6848] mb-2">
+                  Student Voices
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1F18]">
+                  Loved across{' '}
+                  <span className="font-editorial italic font-normal text-[#0D6848]">campus</span>
+                </h2>
               </div>
             </div>
-          </div>
+          </FadeIn>
+
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6" stagger={0.08}>
+            {testimonials.map((t) => (
+              <StaggerItem key={t.name}>
+                <div className="eco-card p-7 h-full flex flex-col">
+                  <Quote size={24} className="text-[#D6CFC0] mb-4" />
+                  <p className="text-[15px] text-[#263830] leading-relaxed mb-6 flex-1">
+                    &ldquo;{t.quote}&rdquo;
+                  </p>
+                  <div className="flex items-center gap-3.5 pt-4 border-t border-[#F0ECE3]">
+                    <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${t.color} text-white flex items-center justify-center text-xs font-extrabold`}>
+                      {t.initials}
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-[#0B1F18]">{t.name}</div>
+                      <div className="text-xs text-[#6B7A72]">{t.role}</div>
+                    </div>
+                  </div>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
         </section>
       </main>
+
+      <Footer />
     </div>
   );
 };

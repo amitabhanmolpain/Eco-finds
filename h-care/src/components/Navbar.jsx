@@ -1,138 +1,444 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { Search, ShoppingCart, User, Menu, Leaf, Package } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Search,
+  ShoppingBag,
+  User,
+  Menu,
+  X,
+  Plus,
+  Heart,
+  Package,
+  Compass,
+  Tag,
+  ArrowRight,
+  ShoppingCart,
+} from 'lucide-react';
 import products from '../constants/products';
+import { BrandLogo, ScrollProgressBar } from './MotionPrimitives';
+import { loadWishlist } from '../utils/wishlist';
+import { isAuthenticated } from '../utils/auth';
 
 const LISTINGS_KEY = 'hc_listings';
 
 function loadListings() {
   try {
     return JSON.parse(localStorage.getItem(LISTINGS_KEY) || '[]');
-  } catch (e) {
+  } catch {
     return [];
   }
 }
 
+const memberNavLinks = [
+  { to: '/home', label: 'Dashboard', icon: Compass },
+  { to: '/', label: 'Home', icon: Compass },
+  { to: '/add-listing', label: 'Sell Item', icon: Plus },
+  { to: '/my-listings', label: 'My Listings', icon: Tag },
+  { to: '/purchases', label: 'Orders', icon: Package },
+];
+
+const guestNavLinks = [
+  { to: '/', label: 'Home', icon: Compass },
+  { to: '/add-listing', label: 'Sell Item', icon: Plus },
+  { to: '/login', label: 'Log In', icon: User },
+  { to: '/signup', label: 'Join Free', icon: Tag },
+];
+
 const Navbar = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const searchRef = useRef(null);
+
+  const [scrolled, setScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showResults, setShowResults] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpenMobile, setSearchOpenMobile] = useState(false);
+
   const [cartCount, setCartCount] = useState(() => {
     try {
       const raw = localStorage.getItem('hc_cart');
-      const arr = raw ? JSON.parse(raw) : [];
-      return arr.length;
-    } catch (e) {
+      return raw ? JSON.parse(raw).length : 0;
+    } catch {
       return 0;
     }
   });
+  const [wishlistCount, setWishlistCount] = useState(() => loadWishlist().length);
+  const [signedIn, setSignedIn] = useState(() => isAuthenticated());
 
   useEffect(() => {
-    const handler = () => {
+    setSignedIn(isAuthenticated());
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const syncCart = () => {
       try {
         const raw = localStorage.getItem('hc_cart');
-        const arr = raw ? JSON.parse(raw) : [];
-        setCartCount(arr.length);
-      } catch (e) {
+        setCartCount(raw ? JSON.parse(raw).length : 0);
+      } catch {
         setCartCount(0);
       }
     };
-    window.addEventListener('hc_cart_updated', handler);
-    return () => window.removeEventListener('hc_cart_updated', handler);
+    const syncWish = () => setWishlistCount(loadWishlist().length);
+
+    window.addEventListener('hc_cart_updated', syncCart);
+    window.addEventListener('hc_wishlist_updated', syncWish);
+    return () => {
+      window.removeEventListener('hc_cart_updated', syncCart);
+      window.removeEventListener('hc_wishlist_updated', syncWish);
+    };
   }, []);
 
-  const handleSearch = (e) => {
+  // Close search dropdown on outside click or Escape
+  useEffect(() => {
+    const handleClick = (e) => {
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setShowResults(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') {
+        setShowResults(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, []);
+
+  // Close menus on route change
+  useEffect(() => {
+    setShowResults(false);
+    setMobileMenuOpen(false);
+    setSearchOpenMobile(false);
+  }, [location.pathname]);
+
+  // Live instant search
+  useEffect(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) {
+      setSearchResults([]);
+      return;
+    }
+    const allProducts = [...products, ...loadListings()];
+    const results = allProducts.filter((p) => {
+      const title = (p.product_title || p.title || '').toLowerCase();
+      const desc = (p.description || '').toLowerCase();
+      const cat = (p.category || '').toLowerCase();
+      return title.includes(q) || desc.includes(q) || cat.includes(q);
+    });
+    setSearchResults(results);
+  }, [searchQuery]);
+
+  const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
-    
-    // Local search (no API calls)
-    const allProducts = [...products, ...loadListings()];
-    const results = allProducts.filter(p => 
-      p.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.category?.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    setSearchResults(results);
     setShowResults(true);
+    if (searchResults.length === 1) {
+      const p = searchResults[0];
+      navigate(`/product/${p._id || p.id}`);
+      setShowResults(false);
+    }
+  };
+
+  const navLinks = signedIn ? memberNavLinks : guestNavLinks;
+
+  const isActive = (path) => {
+    if (path === '/') return location.pathname === '/';
+    if (path === '/home') return location.pathname === '/home';
+    return location.pathname.startsWith(path);
   };
 
   return (
-    <header className="w-full bg-white border-b border-gray-200 py-3 shadow-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between gap-4">
-          {/* Left: Logo */}
-          <Link to="/" className="flex items-center gap-2 no-underline flex-shrink-0">
-            <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center shadow-md">
-              <Leaf className="text-white" size={24} />
-            </div>
-            <div className="text-2xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">EcoFinds</div>
+    <header
+      className={`sticky top-0 z-50 w-full ${
+        scrolled
+          ? 'glass-nav-scrolled shadow-[0_10px_30px_-14px_rgba(11,31,24,0.12)] border-b border-[#E4DFD5]'
+          : 'glass-nav border-b border-[#E4DFD5]/70'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className={`flex items-center justify-between gap-4 ${scrolled ? 'h-16' : 'h-[72px]'}`}>
+          {/* Brand Logo */}
+          <Link to={signedIn ? '/home' : '/'} className="no-underline shrink-0">
+            <BrandLogo />
           </Link>
 
-          {/* Center: Search Bar */}
-          <div className="flex-1 max-w-2xl mx-4">
-            <form onSubmit={handleSearch} className="flex items-center bg-gray-50 border border-gray-300 rounded-lg overflow-hidden hover:border-emerald-500 transition-all focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500">
+          {/* Desktop Navigation Pills */}
+          <nav className="hidden lg:flex items-center gap-1 bg-[#EFECE5] p-1 rounded-full border border-[#E4DFD5]">
+            {navLinks.map((link) => {
+              const active = isActive(link.to);
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className={`px-4 py-1.5 rounded-full text-[13px] font-semibold no-underline ${
+                    active ? 'bg-[#0B1F18] text-white shadow-sm' : 'text-[#394B43] hover:text-[#0B1F18]'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Search Bar (Desktop) */}
+          <div ref={searchRef} className="hidden md:block flex-1 max-w-sm lg:max-w-xs xl:max-w-sm relative">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="flex items-center bg-white border border-[#DED8CC] rounded-full px-3.5 py-2 focus-within:border-[#108259] focus-within:ring-4 focus-within:ring-emerald-600/10 shadow-sm"
+            >
+              <Search size={16} className="text-[#78877F] shrink-0 mr-2.5" />
               <input
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 px-4 py-2.5 bg-transparent focus:outline-none text-gray-800 placeholder-gray-500"
-                placeholder="Search products, furniture, electronics..."
+                onFocus={() => setShowResults(true)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowResults(true);
+                }}
+                placeholder="Search furniture, books, gear..."
+                className="flex-1 bg-transparent text-sm text-[#0B1F18] placeholder-[#8E9B94] focus:outline-none min-w-0"
               />
-              <button type="submit" className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 px-5 py-2.5 font-semibold text-white transition-all duration-200 flex items-center gap-2">
-                <Search size={18} />
-                <span className="hidden sm:inline">Search</span>
-              </button>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSearchResults([]);
+                  }}
+                  className="text-[#8E9B94] hover:text-[#0B1F18] p-0.5"
+                >
+                  <X size={14} />
+                </button>
+              )}
             </form>
+
+            {/* Instant Search Dropdown */}
+            {showResults && searchQuery.trim().length > 0 && (
+              <div className="absolute left-0 right-0 sm:min-w-[340px] sm:right-auto md:right-0 top-[calc(100%+10px)] bg-white rounded-2xl border border-[#E4DFD5] shadow-elevated overflow-hidden z-50">
+                  <div className="px-4 py-2.5 bg-[#F7F5F0] border-b border-[#EAE5DC] flex items-center justify-between text-xs font-semibold text-[#5C6D65]">
+                    <span>{searchResults.length} match{searchResults.length === 1 ? '' : 'es'}</span>
+                    <span className="text-[10px] uppercase tracking-wider text-[#8C9992]">ESC to close</span>
+                  </div>
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[#F3EFE8]">
+                    {searchResults.length === 0 ? (
+                      <div className="p-6 text-center">
+                        <Package size={28} className="mx-auto text-[#BFC7BE] mb-2" />
+                        <p className="text-sm font-semibold text-[#0B1F18]">No items found</p>
+                        <p className="text-xs text-[#6B7A72] mt-0.5">Try searching"desk","shirt", or"books"</p>
+                      </div>
+                    ) : (
+                      searchResults.slice(0, 7).map((product) => (
+                        <Link
+                          key={product._id || product.id}
+                          to={`/product/${product._id || product.id}`}
+                          onClick={() => setShowResults(false)}
+                          className="flex items-center gap-3.5 p-3 hover:bg-[#F7F5F0] no-underline group"
+                        >
+                          <div className="w-12 h-12 rounded-xl bg-[#EFECE5] overflow-hidden shrink-0">
+                            {product.image ? (
+                              <img
+                                src={product.image}
+                                alt={product.product_title || product.title}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center">
+                                <Package size={18} className="text-[#8C9992]" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-bold text-[#0B1F18] truncate group-hover:text-[#0D6848]">
+                              {product.product_title || product.title}
+                            </div>
+                            <div className="text-xs text-[#6B7A72] capitalize flex items-center gap-2 mt-0.5">
+                              <span className="font-bold text-[#0D6848] tabular-nums">₹{product.price}</span>
+                              <span className="w-1 h-1 rounded-full bg-[#C6BEB0]" />
+                              <span>{String(product.category || '').replace(/_/g, ' ')}</span>
+                            </div>
+                          </div>
+                          <ArrowRight size={14} className="text-[#9AA49E] group-hover:text-[#0D6848] shrink-0" />
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                </div>
+            )}
           </div>
 
-          {/* Right: Cart and Profile */}
-          <div className="flex items-center gap-4 flex-shrink-0">
-            <Link to="/cart" aria-label="Go to cart" className="relative text-gray-700 hover:text-emerald-600 transition-all">
-              <ShoppingCart size={28} />
+          {/* Right Actions */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Mobile search toggle */}
+            <button
+              type="button"
+              onClick={() => setSearchOpenMobile((v) => !v)}
+              aria-label="Toggle search"
+              className="md:hidden w-10 h-10 rounded-full bg-white border border-[#E4DFD5] flex items-center justify-center text-[#0B1F18] hover:border-[#108259]"
+            >
+              {searchOpenMobile ? <X size={18} /> : <Search size={18} />}
+            </button>
+
+            {/* Wishlist Shortcut */}
+            <Link
+              to={signedIn ? '/home#saved' : '/#saved'}
+              aria-label="Saved items"
+              onClick={(e) => {
+                if (location.pathname === '/' || location.pathname === '/home') {
+                  e.preventDefault();
+                  window.dispatchEvent(new CustomEvent('hc_filter_saved'));
+                  const el = document.getElementById('member-catalog') || document.getElementById('marketplace-catalog');
+                  if (el) el.scrollIntoView({ behavior: 'auto' });
+                }
+              }}
+              className="hidden sm:flex relative w-10 h-10 rounded-full bg-white border border-[#E4DFD5] items-center justify-center text-[#2B3D35] hover:text-[#D96B4C] hover:border-[#D96B4C]/40 no-underline shadow-sm"
+            >
+              <Heart size={18} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D96B4C] text-white text-[10px] font-bold flex items-center justify-center shadow">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
+
+            {/* Cart */}
+            <Link
+              to="/cart"
+              aria-label="Shopping bag"
+              className="relative flex items-center gap-2 h-10 px-3 sm:px-3.5 rounded-full bg-[#0B1F18] text-white hover:bg-[#0D6848] no-underline shadow-sm"
+            >
+              <ShoppingBag size={17} />
+              <span className="hidden sm:inline text-xs font-bold tracking-wide">Bag</span>
               {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center font-bold shadow-lg">
+                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#42BE8C] text-[#071A14] text-[11px] font-extrabold flex items-center justify-center tabular-nums">
                   {cartCount}
                 </span>
               )}
             </Link>
 
-            <Link to="/profile" aria-label="Go to profile" className="inline-block group">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 transition-all shadow-md flex items-center justify-center">
-                <User size={20} className="text-white" />
-              </div>
-            </Link>
+            {/* Profile or Sign In */}
+            {signedIn ? (
+              <Link
+                to="/profile"
+                aria-label="My profile"
+                className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0D6848] to-[#1CA26F] text-white flex items-center justify-center shadow-sm hover:shadow-md no-underline"
+              >
+                <User size={18} />
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white border border-[#DDD6C8] text-[#0B1F18] hover:border-[#108259] hover:text-[#0D6848] text-xs font-bold no-underline shadow-sm"
+              >
+                <User size={15} />
+                Sign In
+              </Link>
+            )}
+
+            {/* Mobile Hamburger */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Open menu"
+              className="lg:hidden w-10 h-10 rounded-full bg-white border border-[#E4DFD5] flex items-center justify-center text-[#0B1F18] hover:border-[#108259]"
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
         </div>
       </div>
-      
-      {/* Enhanced Search Results Dropdown */}
-      {showResults && searchResults.length > 0 && (
-        <div className="absolute top-full left-0 right-0 bg-white shadow-2xl z-50 max-h-96 overflow-y-auto border-t-2 border-emerald-500">
-          <div className="max-w-7xl mx-auto px-4 py-2">
-            {searchResults.slice(0, 10).map((product) => (
-              <Link
-                key={product.id}
-                to={`/product/${product.id}`}
-                className="block p-4 hover:bg-emerald-50 border-b border-gray-100 text-gray-800 no-underline transition-all rounded-lg my-1"
-                onClick={() => setShowResults(false)}
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center shadow-sm">
-                    {product.image ? (
-                      <img src={product.image} alt={product.title} className="max-h-14 max-w-14 object-contain" />
-                    ) : (
-                      <Package size={32} className="text-gray-400" />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-semibold text-gray-900">{product.title}</div>
-                    <div className="text-sm text-emerald-600 font-medium">₹{product.price} • <span className="text-gray-500">{product.category}</span></div>
-                  </div>
-                </div>
-              </Link>
-            ))}
+
+      {/* Scroll Progress Indicator */}
+      <ScrollProgressBar />
+
+      {/* Mobile Expandable Search */}
+      {searchOpenMobile && (
+        <div className="md:hidden border-t border-[#E4DFD5] bg-white px-4 py-3">
+            <form onSubmit={handleSearchSubmit} className="flex items-center bg-[#F7F5F0] border border-[#DDD6C8] rounded-xl px-3 py-2">
+              <Search size={16} className="text-[#78877F] mr-2" />
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products..."
+                className="flex-1 bg-transparent text-sm outline-none text-[#0B1F18]"
+                autoFocus
+              />
+            </form>
+            {searchQuery.trim() && (
+              <div className="mt-2 max-h-60 overflow-y-auto divide-y divide-[#F0ECE3]">
+                {searchResults.slice(0, 6).map((p) => (
+                  <Link
+                    key={p._id || p.id}
+                    to={`/product/${p._id || p.id}`}
+                    className="flex items-center gap-3 py-2.5 no-underline text-[#0B1F18]"
+                  >
+                    <img
+                      src={p.image}
+                      alt={p.product_title || p.title}
+                      className="w-10 h-10 rounded-lg object-cover bg-[#EFECE5]"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold truncate">{p.product_title || p.title}</div>
+                      <div className="text-xs font-bold text-[#0D6848]">₹{p.price}</div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        )}
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-[#E4DFD5] bg-[#F7F5F0]">
+            <div className="px-4 py-4 space-y-1.5">
+              {navLinks.map((link) => {
+                const Icon = link.icon;
+                const active = isActive(link.to);
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold no-underline ${
+                      active
+                        ? 'bg-[#0B1F18] text-white'
+                        : 'text-[#2B3D35] hover:bg-white'
+                    }`}
+                  >
+                    <Icon size={18} />
+                    {link.label}
+                  </Link>
+                );
+              })}
+              <Link
+                to="/cart"
+                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-[#2B3D35] hover:bg-white no-underline"
+              >
+                <ShoppingCart size={18} />
+                Shopping Bag ({cartCount})
+              </Link>
+              <Link
+                to={signedIn ? '/profile' : '/login'}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-[#0D6848] hover:bg-white no-underline"
+              >
+                <User size={18} />
+                {signedIn ? 'My Profile' : 'Sign In / Join'}
+              </Link>
+            </div>
+          </div>
+        )}
     </header>
   );
 };

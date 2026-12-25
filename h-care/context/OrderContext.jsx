@@ -1,8 +1,14 @@
 "use client";
 
-import React, { createContext, useState } from 'react';
-import axios from 'axios';
-import toast from 'react-hot-toast';
+import React, { createContext, useState, useCallback } from "react";
+import axios from "axios";
+
+const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+const emitToast = (message, type = "success") => {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("hc_toast", { detail: { message, type } }));
+};
 
 export const OrderContext = createContext();
 
@@ -11,140 +17,121 @@ export const OrderProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [currentOrder, setCurrentOrder] = useState(null);
 
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-
-  // Create a new order
-  const createOrder = async (cartItems, address, totalAmount) => {
+  const createOrder = useCallback(async (cartItems, address, totalAmount) => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
       if (!token) {
-        toast.error('You must be logged in to place an order');
+        emitToast("You must be signed in to place an order", "error");
         return false;
       }
 
-      const response = await axios.post(`${backendUrl}/api/orders`, {
-        items: cartItems,
-        address,
-        total_amount: totalAmount,
-      }, {
-        headers: {
-          token: token,
-          'Content-Type': 'application/json',
+      const response = await axios.post(
+        `${backendUrl}/api/orders`,
+        {
+          items: cartItems,
+          address,
+          total_amount: totalAmount,
         },
-      });
+        {
+          headers: {
+            token,
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
       if (response.data.success) {
-        toast.success('Order placed successfully!');
+        emitToast("Order placed successfully!", "success");
         return response.data.data;
-      } else {
-        toast.error(response.data.error || 'Failed to create order');
-        return false;
       }
+      emitToast(response.data.error || "Failed to create order", "error");
+      return false;
     } catch (error) {
-      console.error('Create order error:', error);
-      toast.error(error.response?.data?.error || error.message);
+      emitToast(error.response?.data?.error || error.message, "error");
       return false;
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Get user's orders
-  const getUserOrders = async () => {
+  const getUserOrders = useCallback(async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
-
-      if (!token) {
-        return [];
-      }
+      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      if (!token) return [];
 
       const response = await axios.get(`${backendUrl}/api/orders/my-orders`, {
-        headers: {
-          token: token,
-        },
+        headers: { token },
       });
 
       if (response.data.success) {
-        setOrders(response.data.data);
-        return response.data.data;
-      } else {
-        return [];
+        setOrders(response.data.data || []);
+        return response.data.data || [];
       }
-    } catch (error) {
-      console.error('Get orders error:', error);
+      return [];
+    } catch {
       return [];
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Get single order by ID
-  const getOrderById = async (orderId) => {
+  const getOrderById = useCallback(async (orderId) => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
-
-      if (!token) {
-        return null;
-      }
+      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      if (!token) return null;
 
       const response = await axios.get(`${backendUrl}/api/orders/${orderId}`, {
-        headers: {
-          token: token,
-        },
+        headers: { token },
       });
 
       if (response.data.success) {
         setCurrentOrder(response.data.data);
         return response.data.data;
-      } else {
-        return null;
       }
-    } catch (error) {
-      console.error('Get order error:', error);
+      return null;
+    } catch {
       return null;
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Cancel an order
-  const cancelOrder = async (orderId) => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem('token');
+  const cancelOrder = useCallback(
+    async (orderId) => {
+      try {
+        setLoading(true);
+        const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+        if (!token) {
+          emitToast("You must be signed in", "error");
+          return false;
+        }
 
-      if (!token) {
-        toast.error('You must be logged in');
+        const response = await axios.patch(
+          `${backendUrl}/api/orders/${orderId}/cancel`,
+          {},
+          { headers: { token } }
+        );
+
+        if (response.data.success) {
+          emitToast("Order cancelled successfully", "success");
+          await getUserOrders();
+          return true;
+        }
+        emitToast(response.data.error || "Failed to cancel order", "error");
         return false;
-      }
-
-      const response = await axios.patch(`${backendUrl}/api/orders/${orderId}/cancel`, {}, {
-        headers: {
-          token: token,
-        },
-      });
-
-      if (response.data.success) {
-        toast.success('Order cancelled successfully');
-        // Refresh orders list
-        await getUserOrders();
-        return true;
-      } else {
-        toast.error(response.data.error || 'Failed to cancel order');
+      } catch (error) {
+        emitToast(error.response?.data?.error || error.message, "error");
         return false;
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('Cancel order error:', error);
-      toast.error(error.response?.data?.error || error.message);
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [getUserOrders]
+  );
 
   const value = {
     orders,
@@ -157,9 +144,5 @@ export const OrderProvider = ({ children }) => {
     setCurrentOrder,
   };
 
-  return (
-    <OrderContext.Provider value={value}>
-      {children}
-    </OrderContext.Provider>
-  );
+  return <OrderContext.Provider value={value}>{children}</OrderContext.Provider>;
 };

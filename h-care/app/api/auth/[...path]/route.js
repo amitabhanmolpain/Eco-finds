@@ -1,20 +1,27 @@
 import { NextResponse } from 'next/server';
 
-const CANDIDATE_BACKEND_URLS = [
-  process.env.BACKEND_URL,
-  process.env.NEXT_PUBLIC_API_URL,
-  'http://backend:8000',
-  'http://host.docker.internal:8000',
-  'http://localhost:8000',
-].filter(Boolean);
+const CANDIDATE_BACKEND_URLS = Array.from(
+  new Set(
+    [
+      process.env.BACKEND_URL,
+      process.env.NEXT_PUBLIC_API_URL,
+      'http://127.0.0.1:8000',
+      'http://localhost:8000',
+      'http://backend:8000',
+      'http://host.docker.internal:8000',
+    ].filter(Boolean)
+  )
+);
 
-async function forwardRequest(url, request) {
+async function forwardRequest(url, request, rawBody) {
   const headers = new Headers();
   const incomingContentType = request.headers.get('content-type');
   const incomingToken = request.headers.get('token');
+  const incomingAuth = request.headers.get('authorization');
 
   if (incomingContentType) headers.set('content-type', incomingContentType);
   if (incomingToken) headers.set('token', incomingToken);
+  if (incomingAuth) headers.set('authorization', incomingAuth);
 
   const init = {
     method: request.method,
@@ -22,23 +29,29 @@ async function forwardRequest(url, request) {
     cache: 'no-store',
   };
 
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    const rawBody = await request.text();
-    if (rawBody) init.body = rawBody;
+  if (request.method !== 'GET' && request.method !== 'HEAD' && rawBody) {
+    init.body = rawBody;
   }
 
   return fetch(url, init);
 }
 
-async function proxy(request, { params }) {
+async function proxy(request, context) {
   try {
-    const path = (params?.path || []).join('/');
+    const resolvedParams = await context.params;
+    const path = (resolvedParams?.path || []).join('/');
     const errors = [];
+
+    let rawBody = '';
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      rawBody = await request.text();
+    }
 
     for (const base of CANDIDATE_BACKEND_URLS) {
       try {
-        const url = `${base}/api/auth/${path}`;
-        const response = await forwardRequest(url, request);
+        const cleanBase = base.replace(/\/+$/, '');
+        const url = `${cleanBase}/api/auth/${path}`;
+        const response = await forwardRequest(url, request, rawBody);
         const text = await response.text();
 
         return new NextResponse(text, {
@@ -62,7 +75,7 @@ async function proxy(request, { params }) {
     );
   } catch (error) {
     return NextResponse.json(
-      { success: false, error: 'Failed to reach backend auth service' },
+      { success: false, error: error?.message || 'Failed to reach backend auth service' },
       { status: 502 }
     );
   }

@@ -1,20 +1,36 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShoppingCart, Package, Trash2, CheckCircle, Leaf, MapPin, Phone, Mail } from 'lucide-react';
+import {
+  ShoppingBag,
+  Package,
+  Trash2,
+  CheckCircle2,
+  Leaf,
+  MapPin,
+  ArrowRight,
+  ShieldCheck,
+  Truck,
+  ArrowLeft,
+  Sparkles,
+} from 'lucide-react';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import { FadeIn } from '../components/MotionPrimitives';
 import { OrderContext } from '../../context/OrderContext';
+import { isAuthenticated } from '../utils/auth';
 
 const CART_KEY = 'hc_cart';
 
 function loadCart() {
   try {
     return JSON.parse(localStorage.getItem(CART_KEY) || '[]');
-  } catch (e) {
+  } catch {
     return [];
   }
 }
 
 const Cart = () => {
-  const [items, setItems] = useState(loadCart());
+  const [items, setItems] = useState(loadCart);
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [address, setAddress] = useState({
     street: '',
@@ -38,6 +54,9 @@ const Cart = () => {
     localStorage.setItem(CART_KEY, JSON.stringify(next));
     window.dispatchEvent(new Event('hc_cart_updated'));
     setItems(next);
+    window.dispatchEvent(
+      new CustomEvent('hc_toast', { detail: { message: 'Removed from bag', type: 'info' } })
+    );
   };
 
   const clearCartLocal = () => {
@@ -52,16 +71,30 @@ const Cart = () => {
   };
 
   const validateAddress = () => {
-    if (!address.street.trim() || !address.city.trim() || !address.state.trim() || !address.postal_code.trim()) {
-      window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: 'Please fill all address fields', type: 'error' } }));
+    if (
+      !address.street.trim() ||
+      !address.city.trim() ||
+      !address.state.trim() ||
+      !address.postal_code.trim()
+    ) {
+      window.dispatchEvent(
+        new CustomEvent('hc_toast', { detail: { message: 'Please fill all required address fields', type: 'error' } })
+      );
       return false;
     }
     return true;
   };
 
   const handleCheckout = async () => {
-    if (items.length === 0) {
-      window.dispatchEvent(new CustomEvent('hc_toast', { detail: { message: 'Cart is empty', type: 'error' } }));
+    if (items.length === 0) return;
+
+    if (!isAuthenticated()) {
+      window.dispatchEvent(
+        new CustomEvent('hc_toast', {
+          detail: { message: 'Please sign in to place your order', type: 'info' },
+        })
+      );
+      navigate('/login');
       return;
     }
 
@@ -72,8 +105,8 @@ const Cart = () => {
 
     if (!validateAddress()) return;
 
-    const total = items.reduce((s, it) => s + (it.price || 0), 0);
-    const orderData = items.map(item => ({
+    const total = items.reduce((s, it) => s + (Number(it.price) || 0), 0);
+    const orderData = items.map((item) => ({
       _id: item._id || item.id,
       product_title: item.product_title || item.title,
       price: item.price,
@@ -85,185 +118,313 @@ const Cart = () => {
     }));
 
     const result = await createOrder(orderData, address, total);
-    
     if (result) {
-      // Clear cart after successful order
       localStorage.removeItem(CART_KEY);
       window.dispatchEvent(new Event('hc_cart_updated'));
       setItems([]);
       setShowAddressForm(false);
       setAddress({ street: '', city: '', state: '', postal_code: '', country: 'India' });
-      
-      // Navigate to purchases
       navigate('/purchases');
     }
   };
 
-  const total = items.reduce((s, it) => s + (it.price || 0), 0);
+  const total = items.reduce((s, it) => s + (Number(it.price) || 0), 0);
+  const retailSavings = Math.round(total * 0.65);
+  const co2Saved = Math.round(items.length * 3.8 * 10) / 10;
+  const ecoEarned = items.length * 120;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-emerald-50 p-6 flex flex-col">
-      <div className="max-w-6xl mx-auto w-full">
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-200 p-8 mb-6">
-          <h1 className="text-3xl font-bold mb-2 flex items-center gap-3 text-gray-800">
-            <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl">
-              <ShoppingCart size={28} className="text-white" />
-            </div>
-            Shopping Cart
-          </h1>
-          <p className="text-gray-600 ml-16">Review your items before checkout</p>
-        </div>
+    <div className="min-h-screen bg-[#F7F5F0] flex flex-col">
+      <Navbar />
 
-        <div className="flex-1">
-          {items.length === 0 ? (
-            <div className="bg-white rounded-2xl p-12 text-center shadow-xl border-2 border-dashed border-gray-300">
-              <div className="flex justify-center mb-4">
-                <ShoppingCart size={96} className="text-gray-400" />
-              </div>
-              <div className="text-2xl font-bold mb-2 text-gray-800">Your cart is empty</div>
-              <div className="text-gray-600 mb-6">Start adding eco-friendly products!</div>
-              <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 rounded-xl font-semibold transition-all transform hover:scale-105 no-underline text-white shadow-lg">
-                <Leaf size={20} />
-                Browse Products
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        {/* Header */}
+        <FadeIn>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <Link
+                to="/home"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D6848] hover:text-[#0B1F18] mb-2 no-underline"
+              >
+                <ArrowLeft size={14} />
+                Continue Shopping
               </Link>
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1F18]">
+                Your Shopping{' '}
+                <span className="font-editorial italic font-normal text-[#0D6848]">bag</span>
+              </h1>
             </div>
-          ) : (
-            <div className="space-y-4">
-              {items.map((it, i) => (
-                <div key={i} className="bg-white rounded-xl p-6 flex gap-6 items-center shadow-lg border-2 border-gray-200 hover:border-emerald-300 hover:shadow-xl transition-all">
-                  <div className="w-32 h-24 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center rounded-lg overflow-hidden border border-gray-200">
-                    {it.image ? <img src={it.image} alt={it.product_title || it.title} className="max-h-20 object-contain" /> : <Package size={48} className="text-gray-400" />}
-                  </div>
 
-                  <div className="flex-1">
-                    <div className="font-bold text-xl mb-2 text-gray-800">{it.product_title || it.title}</div>
-                    <div className="text-sm text-gray-600 mb-1 flex items-center gap-2 flex-wrap">
-                      <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg font-medium">{it.category}</span>
-                      <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg font-medium">{it.condition || 'Used'}</span>
-                    </div>
-                    <div className="text-sm text-gray-500">Seller: {it.seller_name || it.seller || 'N/A'}</div>
-                  </div>
-
-                  <div className="text-right">
-                    <div className="text-3xl font-bold text-emerald-600 mb-3">₹{it.price}</div>
-                    <button onClick={() => removeItem(i)} className="px-5 py-2.5 bg-red-500 hover:bg-red-600 rounded-lg text-sm font-semibold transition-all transform hover:scale-105 flex items-center gap-2 text-white shadow-md">
-                      <Trash2 size={16} />
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {items.length > 0 && (
-          <>
-            {showAddressForm && (
-              <div className="mt-8 bg-white rounded-2xl p-8 shadow-2xl border-2 border-gray-200">
-                <div className="flex items-center gap-3 mb-6 pb-6 border-b-2 border-gray-200">
-                  <MapPin className="text-emerald-600" size={28} />
-                  <h2 className="text-2xl font-bold text-gray-800">Delivery Address</h2>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Street Address *</label>
-                    <input
-                      type="text"
-                      name="street"
-                      value={address.street}
-                      onChange={handleAddressChange}
-                      placeholder="House no. & Street name"
-                      className="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-emerald-500 focus:outline-none transition-colors"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">City *</label>
-                    <input
-                      type="text"
-                      name="city"
-                      value={address.city}
-                      onChange={handleAddressChange}
-                      placeholder="City"
-                      className="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-emerald-500 focus:outline-none transition-colors"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">State *</label>
-                    <input
-                      type="text"
-                      name="state"
-                      value={address.state}
-                      onChange={handleAddressChange}
-                      placeholder="State"
-                      className="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-emerald-500 focus:outline-none transition-colors"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Postal Code *</label>
-                    <input
-                      type="text"
-                      name="postal_code"
-                      value={address.postal_code}
-                      onChange={handleAddressChange}
-                      placeholder="PIN Code"
-                      className="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-emerald-500 focus:outline-none transition-colors"
-                      required
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Country</label>
-                    <input
-                      type="text"
-                      name="country"
-                      value={address.country}
-                      onChange={handleAddressChange}
-                      className="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-emerald-500 focus:outline-none transition-colors"
-                    />
-                  </div>
-                </div>
+            {items.length > 0 && (
+              <div className="flex items-center gap-3 text-xs font-bold">
+                <span className="px-3 py-1.5 rounded-full bg-[#0B1F18] text-white">1. Bag</span>
+                <span className="w-5 h-px bg-[#CFC7B8]" />
+                <span
+                  className={`px-3 py-1.5 rounded-full ${
+                    showAddressForm ? 'bg-[#0B1F18] text-white' : 'bg-[#EFECE5] text-[#78877F]'
+                  }`}
+                >
+                  2. Delivery
+                </span>
+                <span className="w-5 h-px bg-[#CFC7B8]" />
+                <span className="px-3 py-1.5 rounded-full bg-[#EFECE5] text-[#78877F]">3. Done</span>
               </div>
             )}
+          </div>
+        </FadeIn>
 
-            <div className="mt-8 bg-white rounded-2xl p-8 shadow-2xl border-2 border-gray-200">
-              <div className="flex items-center justify-between mb-6 pb-6 border-b-2 border-gray-200">
-                <span className="text-2xl font-bold text-gray-800">Total Amount:</span>
-                <span className="text-4xl font-bold text-emerald-600">₹{total}</span>
+        {items.length === 0 ? (
+          <div className="bg-white rounded-[28px] border border-dashed border-[#D3CBBF] p-14 sm:p-20 text-center">
+            <div className="w-20 h-20 rounded-3xl bg-[#F2EFE8] flex items-center justify-center mx-auto mb-5 text-[#8C9992]">
+              <ShoppingBag size={36} />
+            </div>
+            <h2 className="text-2xl font-extrabold text-[#0B1F18] mb-2">Your bag is empty</h2>
+            <p className="text-sm text-[#64756D] max-w-sm mx-auto mb-8">
+              Discover affordable furniture, textbooks, electronics, and clothing curated for students.
+            </p>
+            <Link
+              to="/home"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white text-sm font-bold no-underline shadow-lg"
+            >
+              <Leaf size={17} />
+              Explore Marketplace
+            </Link>
+          </div>
+        ) : (
+          <div className="grid lg:grid-cols-12 gap-8 items-start">
+            {/* Left Items & Delivery Form */}
+            <div className="lg:col-span-8 space-y-4">
+              {items.map((it, i) => (
+                <div
+                  key={`${it._id || it.id}-${i}`}
+                  className="eco-card p-4 sm:p-5 flex items-center gap-4 sm:gap-6"
+                >
+                    <Link
+                      to={`/product/${it._id || it.id}`}
+                      className="w-24 h-24 sm:w-28 sm:h-24 rounded-2xl bg-[#F2EFE8] overflow-hidden shrink-0"
+                    >
+                      {it.image ? (
+                        <img
+                          src={it.image}
+                          alt={it.product_title || it.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-[#8C9992]">
+                          <Package size={28} />
+                        </div>
+                      )}
+                    </Link>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7A72]">
+                          {String(it.category || '').replace(/_/g, ' ')}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#EEFBF5] text-[#0D6848] text-[10px] font-bold">
+                          {it.condition || 'Used'}
+                        </span>
+                      </div>
+                      <h3 className="text-base sm:text-lg font-extrabold text-[#0B1F18] truncate">
+                        {it.product_title || it.title}
+                      </h3>
+                      <div className="text-xs text-[#6B7A72] mt-1">
+                        Seller: {it.seller_name || it.seller || 'Verified Student'}
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0 flex flex-col items-end gap-2">
+                      <div className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] tabular-nums">
+                        ₹{Number(it.price || 0).toLocaleString('en-IN')}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(i)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8C9992] hover:text-rose-600"
+                      >
+                        <Trash2 size={14} />
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
+              {/* Delivery Form */}
+              {showAddressForm && (
+                <div className="bg-white rounded-[26px] border border-[#E6E0D5] p-6 sm:p-8 shadow-elevated mt-6">
+                    <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0ECE3]">
+                      <div className="w-10 h-10 rounded-xl bg-[#EEFBF5] text-[#0D6848] flex items-center justify-center">
+                        <MapPin size={20} />
+                      </div>
+                      <div>
+                        <h2 className="text-lg font-extrabold text-[#0B1F18]">Delivery / Pickup Details</h2>
+                        <p className="text-xs text-[#64756D]">Where should we coordinate your handoff?</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="md:col-span-2">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#3E5048] mb-1.5">
+                          Street / Hostel Block *
+                        </label>
+                        <input
+                          name="street"
+                          value={address.street}
+                          onChange={handleAddressChange}
+                          placeholder="Hostel Block B, Room 204 or Street Address"
+                          className="eco-input"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#3E5048] mb-1.5">
+                          City *
+                        </label>
+                        <input
+                          name="city"
+                          value={address.city}
+                          onChange={handleAddressChange}
+                          placeholder="Bengaluru"
+                          className="eco-input"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#3E5048] mb-1.5">
+                          State *
+                        </label>
+                        <input
+                          name="state"
+                          value={address.state}
+                          onChange={handleAddressChange}
+                          placeholder="Karnataka"
+                          className="eco-input"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#3E5048] mb-1.5">
+                          Postal Code *
+                        </label>
+                        <input
+                          name="postal_code"
+                          value={address.postal_code}
+                          onChange={handleAddressChange}
+                          placeholder="560064"
+                          className="eco-input"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#3E5048] mb-1.5">
+                          Country
+                        </label>
+                        <input
+                          name="country"
+                          value={address.country}
+                          onChange={handleAddressChange}
+                          className="eco-input"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+            </div>
+
+            {/* Right Sticky Order Summary */}
+            <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+              <div className="bg-white rounded-[26px] border border-[#E6E0D5] p-6 sm:p-7 shadow-elevated">
+                <h2 className="text-lg font-extrabold text-[#0B1F18] mb-5">Order Summary</h2>
+
+                <div className="space-y-3 text-sm pb-5 border-b border-[#F0ECE3]">
+                  <div className="flex justify-between text-[#5A6B63]">
+                    <span>Items ({items.length})</span>
+                    <span className="font-bold text-[#0B1F18] tabular-nums">
+                      ₹{total.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-[#5A6B63]">
+                    <span>Campus Pickup</span>
+                    <span className="font-bold text-[#0D6848]">Free</span>
+                  </div>
+                  <div className="flex justify-between text-[#5A6B63]">
+                    <span>Est. Savings vs Retail</span>
+                    <span className="font-bold text-[#C25537] tabular-nums">
+                      −₹{retailSavings.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="py-5 flex items-baseline justify-between">
+                  <span className="font-bold text-[#0B1F18]">Total</span>
+                  <span className="text-3xl font-extrabold text-[#0B1F18] tabular-nums">
+                    ₹{total.toLocaleString('en-IN')}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCheckout}
+                  disabled={loading}
+                  className="w-full py-4 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
+                >
+                  {loading ? (
+                    'Placing Order…'
+                  ) : showAddressForm ? (
+                    <>
+                      <CheckCircle2 size={18} />
+                      Confirm &amp; Place Order
+                    </>
+                  ) : (
+                    <>
+                      Proceed to Delivery
+                      <ArrowRight size={17} />
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={clearCartLocal}
+                  className="w-full mt-3 py-2.5 text-xs font-bold text-[#8C9992] hover:text-rose-600"
+                >
+                  Clear Bag
+                </button>
+
+                <div className="mt-5 pt-5 border-t border-[#F0ECE3] space-y-2 text-xs text-[#5A6B63]">
+                  <div className="flex items-center gap-2">
+                    <Truck size={14} className="text-[#0D6848]" />
+                    <span>Zero delivery fees for campus pickup</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck size={14} className="text-[#0D6848]" />
+                    <span>Protected order confirmation</span>
+                  </div>
+                </div>
               </div>
-              <div className="flex gap-4">
-                <button 
-                  onClick={handleCheckout} 
-                  disabled={items.length === 0 || loading}
-                  className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 py-4 rounded-xl font-bold text-lg transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg flex items-center justify-center gap-2 text-white"
-                >
-                  <CheckCircle size={24} />
-                  {loading ? 'Processing...' : showAddressForm ? 'Complete Order' : 'Proceed to Checkout'}
-                </button>
-                <button 
-                  onClick={clearCartLocal} 
-                  disabled={items.length === 0}
-                  className="px-8 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-xl font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                >
-                  <Trash2 size={20} />
-                  Clear Cart
-                </button>
+
+              {/* Impact badge */}
+              <div className="rounded-[22px] forest-mesh text-white p-5 flex items-center gap-4 shadow-soft">
+                <div className="w-11 h-11 rounded-xl bg-emerald-400/20 flex items-center justify-center shrink-0">
+                  <Sparkles size={20} className="text-[#7CD8B1]" />
+                </div>
+                <div className="text-xs leading-relaxed">
+                  <div className="font-bold text-[#7CD8B1] mb-0.5">
+                    +{ecoEarned} Eco Points with this order
+                  </div>
+                  <div className="text-white/75">
+                    Saves ~{co2Saved} kg CO₂ from new manufacturing.
+                  </div>
+                </div>
               </div>
             </div>
-          </>
+          </div>
         )}
-      </div>
+      </main>
+
+      <Footer />
     </div>
   );
 };
 
 export default Cart;
-
-
