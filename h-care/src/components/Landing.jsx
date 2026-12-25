@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Leaf,
   ArrowRight,
@@ -210,11 +209,11 @@ const LandingPage = () => {
 
   return (
     <div id="top" className="min-h-screen bg-[#F7F5F0] text-[#0B1F18] flex flex-col">
-      {/* Top Announcement Marquee */}
-      <div className="bg-[#0B1F18] text-[#D6F5E6] py-2 overflow-hidden marquee-wrapper border-b border-emerald-950">
-        <div className="marquee-track flex items-center gap-10 whitespace-nowrap text-[11px] font-semibold tracking-[0.08em] uppercase">
-          {[...marqueeItems, ...marqueeItems].map((item, idx) => (
-            <span key={idx} className="inline-flex items-center gap-3">
+      {/* Top Announcement Bar (static, crisp, zero CPU loop) */}
+      <div className="bg-[#0B1F18] text-[#D6F5E6] py-2 border-b border-emerald-950">
+        <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 text-[11px] font-semibold tracking-[0.06em] uppercase">
+          {marqueeItems.slice(0, 3).map((item, idx) => (
+            <span key={idx} className="inline-flex items-center gap-2">
               <Sparkles size={11} className="text-[#42BE8C]" />
               {item}
             </span>
@@ -227,79 +226,48 @@ const LandingPage = () => {
       <main className="flex-1">
         {/* ================= EDITORIAL HERO ================= */}
         <section className="relative hero-mesh overflow-hidden border-b border-[#E7E2D8]">
-          {/* Soft ambient animated orbs */}
-          <div className="pointer-events-none absolute top-[-120px] right-[-80px] w-[480px] h-[480px] rounded-full bg-emerald-300/25 blur-[100px] animate-blob" />
-          <div className="pointer-events-none absolute bottom-[-100px] left-[-60px] w-[380px] h-[380px] rounded-full bg-[#E88B6E]/15 blur-[95px] animate-blob" style={{ animationDelay: '4s' }} />
-          <div className="pointer-events-none absolute inset-0 noise-overlay opacity-70" />
+          <div className="pointer-events-none absolute inset-0 noise-overlay opacity-50" />
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
             <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
               {/* Left Copy */}
               <div className="lg:col-span-7 space-y-7">
-                <motion.div
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
-                  className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/85 backdrop-blur-md border border-[#E0DACD] shadow-sm text-xs font-bold text-[#0D6848]"
-                >
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#1CA26F] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#108259]" />
-                  </span>
+                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white border border-[#E0DACD] shadow-sm text-xs font-bold text-[#0D6848]">
+                  <span className="inline-flex rounded-full h-2 w-2 bg-[#108259]" />
                   Circular Campus Marketplace • Season &apos;26
-                </motion.div>
+                </div>
 
-                <motion.h1
-                  initial={{ opacity: 0, y: 22 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.65, delay: 0.08, ease: EASE_EDITORIAL }}
-                  className="text-[42px] xs:text-[52px] sm:text-[64px] lg:text-[72px] font-extrabold text-[#0B1F18] leading-[1.02] tracking-[-0.03em]"
-                >
+                <h1 className="text-[42px] xs:text-[52px] sm:text-[64px] lg:text-[72px] font-extrabold text-[#0B1F18] leading-[1.02] tracking-[-0.03em]">
                   Give great things a{' '}
                   <span className="font-editorial italic font-normal text-[#0D6848] block sm:inline">
                     second chapter.
                   </span>
-                </motion.h1>
+                </h1>
 
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.65, delay: 0.16, ease: EASE_EDITORIAL }}
-                  className="text-base sm:text-lg text-[#4B5D55] leading-relaxed max-w-xl"
-                >
+                <p className="text-base sm:text-lg text-[#4B5D55] leading-relaxed max-w-xl">
                   Discover thoughtfully curated pre-loved furniture, electronics, textbooks, and wardrobe staples from verified students — priced honestly for campus life.
-                </motion.p>
+                </p>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.65, delay: 0.24, ease: EASE_EDITORIAL }}
-                  className="flex flex-wrap items-center gap-3.5 pt-1"
-                >
+                <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <button
                     type="button"
                     onClick={scrollToCatalog}
-                    className="btn-shimmer inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm tracking-wide shadow-elevated transition-all duration-300 hover:-translate-y-0.5"
+                    className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#0B1F18] hover:bg-[#0D6848] text-white font-bold text-sm tracking-wide shadow-elevated transition-colors"
                   >
                     Explore Marketplace
                     <ArrowRight size={17} />
                   </button>
                   <Link
                     to="/add-listing"
-                    className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-white hover:bg-[#EFECE5] text-[#0B1F18] font-bold text-sm border border-[#DDD6C8] shadow-sm transition-all duration-300 hover:-translate-y-0.5 no-underline"
+                    className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-white hover:bg-[#EFECE5] text-[#0B1F18] font-bold text-sm border border-[#DDD6C8] shadow-sm transition-colors no-underline"
                   >
                     Start Selling
                     <ArrowUpRight size={17} className="text-[#0D6848]" />
                   </Link>
-                </motion.div>
+                </div>
 
                 {/* Social Proof Strip */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.6, delay: 0.36 }}
-                  className="flex flex-wrap items-center gap-5 pt-4 border-t border-[#E4DFD5]/80 max-w-lg"
-                >
+                <div className="flex flex-wrap items-center gap-5 pt-4 border-t border-[#E4DFD5]/80 max-w-lg">
                   <div className="flex -space-x-2.5">
                     {['AK', 'SR', 'PN', 'VD'].map((init, i) => (
                       <div
@@ -324,17 +292,12 @@ const LandingPage = () => {
                       Trusted by 2,400+ campus buyers &amp; sellers
                     </p>
                   </div>
-                </motion.div>
+                </div>
               </div>
 
-              {/* Right Layered Editorial Collage */}
+              {/* Right Layered Editorial Collage (static, zero float lag) */}
               <div className="lg:col-span-5 relative">
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.94, y: 20 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ duration: 0.75, delay: 0.15, ease: EASE_EDITORIAL }}
-                  className="relative mx-auto max-w-md lg:max-w-none"
-                >
+                <div className="relative mx-auto max-w-md lg:max-w-none">
                   {/* Main Hero Card */}
                   <div className="relative rounded-[28px] overflow-hidden shadow-elevated border border-white/80 bg-white aspect-[4/4.3]">
                     <img
@@ -370,13 +333,9 @@ const LandingPage = () => {
                     )}
                   </div>
 
-                  {/* Floating Mini Product Card (top-right on desktop) */}
+                  {/* Mini Product Card */}
                   {heroFeaturedB && (
-                    <motion.div
-                      animate={{ y: [0, -8, 0] }}
-                      transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-                      className="hidden sm:block absolute -top-5 -right-5 w-44 bg-white rounded-2xl p-2.5 shadow-elevated border border-[#EAE5DC]"
-                    >
+                    <div className="hidden sm:block absolute -top-5 -right-5 w-44 bg-white rounded-2xl p-2.5 shadow-elevated border border-[#EAE5DC]">
                       <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F2EFE8] mb-2">
                         <img
                           src={heroFeaturedB.image}
@@ -391,15 +350,11 @@ const LandingPage = () => {
                           <span className="text-[10px] font-semibold text-[#78877F]">Like New</span>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
 
-                  {/* Floating Live Eco Points Widget */}
-                  <motion.div
-                    animate={{ y: [0, 7, 0] }}
-                    transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-                    className="mt-4 sm:mt-0 sm:absolute sm:-bottom-7 sm:-left-8 w-full sm:w-64 rounded-2xl forest-mesh text-white p-4 shadow-elevated border border-emerald-400/20"
-                  >
+                  {/* Live Eco Points Widget */}
+                  <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-7 sm:-left-8 w-full sm:w-64 rounded-2xl forest-mesh text-white p-4 shadow-elevated border border-emerald-400/20">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-xl bg-emerald-400/20 flex items-center justify-center">
@@ -418,10 +373,8 @@ const LandingPage = () => {
                       </div>
                     </div>
                     <div className="h-1.5 rounded-full bg-white/15 overflow-hidden mb-2.5">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${tierProgress}%` }}
-                        transition={{ duration: 1.1, delay: 0.4, ease: EASE_EDITORIAL }}
+                      <div
+                        style={{ width: `${tierProgress}%` }}
                         className="h-full rounded-full bg-gradient-to-r from-[#42BE8C] to-[#B0EAD0]"
                       />
                     </div>
@@ -429,8 +382,8 @@ const LandingPage = () => {
                       <span>~{co2Saved} kg CO₂ saved</span>
                       <span className="text-[#7CD8B1] font-semibold">₹{savedRupees} off retail</span>
                     </div>
-                  </motion.div>
-                </motion.div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -507,7 +460,7 @@ const LandingPage = () => {
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#071A14]/90 via-[#071A14]/25 to-transparent" />
-                  <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center text-white opacity-0 group-hover:opacity-100 -translate-y-1 group-hover:translate-y-0 transition-all duration-300">
+                  <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/25 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                     <ArrowUpRight size={13} />
                   </div>
                   <div className="absolute inset-x-3 bottom-3">
@@ -626,7 +579,7 @@ const LandingPage = () => {
               </div>
             </div>
 
-            {/* Category Filter Pills with Framer Motion layoutId */}
+            {/* Category Filter Pills (instant switch, zero layout-reflow lag) */}
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-7">
               {filterTabs.map((tab) => {
                 const active = activeCategory === tab && !showSavedOnly;
@@ -639,18 +592,13 @@ const LandingPage = () => {
                       setActiveCategory(tab);
                       setVisibleCount(12);
                     }}
-                    className={`relative shrink-0 px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold transition-colors ${
-                      active ? 'text-white' : 'text-[#44564E] hover:text-[#0B1F18] bg-white/80 border border-[#E4DFD5]'
+                    className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold transition-colors duration-150 ${
+                      active
+                        ? 'bg-[#0B1F18] text-white shadow-sm'
+                        : 'text-[#44564E] hover:text-[#0B1F18] bg-white border border-[#E4DFD5]'
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="catalog-filter-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 bg-[#0B1F18] rounded-full shadow-sm"
-                      />
-                    )}
-                    <span className="relative z-10">{tab}</span>
+                    {tab}
                   </button>
                 );
               })}
@@ -660,58 +608,38 @@ const LandingPage = () => {
             </div>
           </FadeIn>
 
-          <AnimatePresence mode="popLayout">
-            {filteredProducts.length === 0 ? (
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="bg-white rounded-[26px] border border-dashed border-[#D3CBBF] p-14 text-center"
+          {filteredProducts.length === 0 ? (
+            <div className="bg-white rounded-[26px] border border-dashed border-[#D3CBBF] p-14 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-[#F2EFE8] flex items-center justify-center mx-auto mb-4 text-[#8C9992]">
+                {showSavedOnly ? <Heart size={28} /> : <Leaf size={28} />}
+              </div>
+              <h3 className="text-xl font-extrabold text-[#0B1F18] mb-2">
+                {showSavedOnly ? 'No saved items yet' : 'No matching items found'}
+              </h3>
+              <p className="text-sm text-[#64756D] max-w-sm mx-auto mb-6">
+                {showSavedOnly
+                  ? 'Tap the heart icon on any product to build your personal wishlist.'
+                  : 'Try resetting your filters or explore another category.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSavedOnly(false);
+                  setActiveCategory('All');
+                  setActiveCondition('All');
+                }}
+                className="px-6 py-2.5 rounded-full bg-[#0B1F18] text-white text-sm font-bold hover:bg-[#0D6848] transition-colors"
               >
-                <div className="w-16 h-16 rounded-2xl bg-[#F2EFE8] flex items-center justify-center mx-auto mb-4 text-[#8C9992]">
-                  {showSavedOnly ? <Heart size={28} /> : <Leaf size={28} />}
-                </div>
-                <h3 className="text-xl font-extrabold text-[#0B1F18] mb-2">
-                  {showSavedOnly ? 'No saved items yet' : 'No matching items found'}
-                </h3>
-                <p className="text-sm text-[#64756D] max-w-sm mx-auto mb-6">
-                  {showSavedOnly
-                    ? 'Tap the heart icon on any product to build your personal wishlist.'
-                    : 'Try resetting your filters or explore another category.'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowSavedOnly(false);
-                    setActiveCategory('All');
-                    setActiveCondition('All');
-                  }}
-                  className="px-6 py-2.5 rounded-full bg-[#0B1F18] text-white text-sm font-bold hover:bg-[#0D6848] transition-colors"
-                >
-                  Show All Items
-                </button>
-              </motion.div>
-            ) : (
-              <motion.div
-                layout
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
-              >
-                {filteredProducts.slice(0, visibleCount).map((p) => (
-                  <motion.div
-                    key={getProductKey(p)}
-                    layout
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                  >
-                    <ProductCard product={p} onAddToCart={addToCart} variant="featured" />
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
+                Show All Items
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {filteredProducts.slice(0, visibleCount).map((p) => (
+                <ProductCard key={getProductKey(p)} product={p} onAddToCart={addToCart} variant="featured" />
+              ))}
+            </div>
+          )}
 
           {filteredProducts.length > visibleCount && (
             <div className="mt-10 text-center">

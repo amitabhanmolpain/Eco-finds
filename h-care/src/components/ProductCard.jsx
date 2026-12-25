@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Heart, ShoppingBag, Check, Flame, Sparkles, Tag, Leaf } from 'lucide-react';
 import { getCategoryImage } from '../utils/categoryImages';
 import { isInWishlist, toggleWishlist, getProductKey } from '../utils/wishlist';
@@ -49,7 +48,7 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
       } catch {}
     }
     setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1400);
+    setTimeout(() => setJustAdded(false), 1200);
   };
 
   const conditionStyles = {
@@ -60,28 +59,21 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
   };
 
   return (
-    <motion.div
-      whileHover={{ y: -6 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative bg-white rounded-[22px] border border-[#E6E0D5] hover:border-[#CFC7B7] shadow-soft hover:shadow-elevated transition-shadow duration-300 overflow-hidden flex flex-col h-full"
-    >
+    <div className="group relative bg-white rounded-[20px] border border-[#E6E0D5] hover:border-[#CFC7B7] shadow-soft hover:shadow-elevated hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col h-full">
       <Link to={`/product/${id}`} className="block no-underline text-inherit flex-1 flex flex-col">
         {/* Image frame */}
-        <div className={`relative ${variant === 'compact' ? 'aspect-[4/3]' : 'aspect-[4/3.6]'} bg-[#F2EFE8] overflow-hidden`}>
+        <div className={`relative ${variant === 'compact' ? 'aspect-[4/3]' : 'aspect-[4/3.5]'} bg-[#F2EFE8] overflow-hidden`}>
           <img
             src={product.image || getCategoryImage(product.category)}
             alt={title}
             loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
-
-          {/* Subtle bottom scrim on hover */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#071A14]/45 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
           {/* Top badges */}
           <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10">
             {product.trending && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide bg-[#0B1F18]/90 text-white backdrop-blur-md shadow-sm">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide bg-[#0B1F18]/92 text-white shadow-sm">
                 <Flame size={11} className="text-amber-400" />
                 HOT
               </span>
@@ -93,7 +85,7 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
               </span>
             )}
             {variant === 'featured' && !product.trending && !product.discounted && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide bg-white/92 text-[#0D6848] backdrop-blur-md shadow-sm">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide bg-white/95 text-[#0D6848] shadow-sm">
                 <Sparkles size={11} />
                 PICK
               </span>
@@ -101,29 +93,28 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
           </div>
 
           {/* Wishlist heart */}
-          <motion.button
+          <button
             type="button"
-            whileTap={{ scale: 0.82 }}
             onClick={handleSave}
             aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-            className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all duration-200 shadow-sm ${
+            className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-150 shadow-sm ${
               saved
                 ? 'bg-[#D96B4C] text-white'
-                : 'bg-white/88 text-[#2B3D35] hover:bg-white hover:text-[#D96B4C]'
+                : 'bg-white/95 text-[#2B3D35] hover:text-[#D96B4C]'
             }`}
           >
             <Heart size={16} className={saved ? 'fill-current' : ''} />
-          </motion.button>
+          </button>
 
-          {/* Quick Add floating slide-up bar */}
-          <div className="absolute inset-x-3 bottom-3 z-10 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out">
+          {/* Quick Add bar */}
+          <div className="absolute inset-x-3 bottom-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
             <button
               type="button"
               onClick={handleAdd}
-              className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2 backdrop-blur-md shadow-lg transition-all duration-200 ${
+              className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2 shadow-md transition-colors duration-150 ${
                 justAdded
                   ? 'bg-[#108259] text-white'
-                  : 'bg-[#0B1F18]/92 text-white hover:bg-[#108259]'
+                  : 'bg-[#0B1F18]/95 text-white hover:bg-[#108259]'
               }`}
             >
               {justAdded ? (
@@ -181,9 +172,9 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
               type="button"
               onClick={handleAdd}
               aria-label={`Add ${title} to bag`}
-              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 border shrink-0 ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors duration-150 border shrink-0 ${
                 justAdded
-                  ? 'bg-[#108259] border-[#108259] text-white scale-105'
+                  ? 'bg-[#108259] border-[#108259] text-white'
                   : 'bg-[#F7F5F0] border-[#E4DFD5] text-[#0B1F18] hover:bg-[#0B1F18] hover:border-[#0B1F18] hover:text-white'
               }`}
             >
@@ -192,7 +183,7 @@ const ProductCard = ({ product, onAddToCart, variant = 'default' }) => {
           </div>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 };
 

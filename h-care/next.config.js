@@ -11,6 +11,13 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  webpack: (config, { dev }) => {
+    if (dev) {
+      // Avoid OneDrive file-lock ENOENT errors during webpack pack-cache renames
+      config.cache = false;
+    }
+    return config;
+  },
 };
 
 export default nextConfig;

@@ -349,7 +349,7 @@ const AddListing = () => {
                   alt="Preview"
                   className="w-full h-full object-cover"
                 />
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#0B1F18]/88 text-white text-[10px] font-bold backdrop-blur-md">
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#0B1F18]/92 text-white text-[10px] font-bold">
                   {status}
                 </span>
               </div>

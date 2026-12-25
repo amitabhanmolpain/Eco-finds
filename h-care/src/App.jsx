@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { MotionConfig, AnimatePresence } from 'framer-motion';
 
 import Landing from './components/Landing';
 import Cart from './screens/Cart';
@@ -27,11 +26,8 @@ const ScrollToTop = () => {
 };
 
 const AnimatedRoutes = () => {
-  const location = useLocation();
-
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
+    <Routes>
         <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
         <Route path="/signup" element={<PageTransition><Signup /></PageTransition>} />
         <Route
@@ -75,7 +71,6 @@ const AnimatedRoutes = () => {
           element={<RequireAuth><PageTransition><Profile /></PageTransition></RequireAuth>}
         />
       </Routes>
-    </AnimatePresence>
   );
 };
 
@@ -96,21 +91,19 @@ const App = () => {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <Router>
-        <ScrollToTop />
-        <div className="bg-[#F7F5F0] min-h-screen text-[#0B1F18]">
-          <AnimatedRoutes />
-          {toast && (
-            <Toast
-              message={toast.message}
-              type={toast.type}
-              onClose={() => setToast(null)}
-            />
-          )}
-        </div>
-      </Router>
-    </MotionConfig>
+    <Router>
+      <ScrollToTop />
+      <div className="bg-[#F7F5F0] min-h-screen text-[#0B1F18]">
+        <AnimatedRoutes />
+        {toast && (
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            onClose={() => setToast(null)}
+          />
+        )}
+      </div>
+    </Router>
   );
 };
 

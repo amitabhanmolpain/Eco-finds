@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
   ShoppingBag,
@@ -167,27 +166,18 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation Pills */}
-          <nav className="hidden lg:flex items-center gap-1 bg-[#EFECE5]/80 p-1 rounded-full border border-[#E4DFD5]/80">
+          <nav className="hidden lg:flex items-center gap-1 bg-[#EFECE5] p-1 rounded-full border border-[#E4DFD5]">
             {navLinks.map((link) => {
               const active = isActive(link.to);
               return (
                 <Link
                   key={link.to}
                   to={link.to}
-                  className={`relative px-4 py-1.5 rounded-full text-[13px] font-semibold transition-colors no-underline ${
-                    active ? 'text-white' : 'text-[#394B43] hover:text-[#0B1F18]'
+                  className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition-colors duration-150 no-underline ${
+                    active ? 'bg-[#0B1F18] text-white shadow-sm' : 'text-[#394B43] hover:text-[#0B1F18]'
                   }`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 bg-[#0B1F18] rounded-full shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    {link.label}
-                  </span>
+                  {link.label}
                 </Link>
               );
             })}
@@ -225,15 +215,8 @@ const Navbar = () => {
             </form>
 
             {/* Instant Search Dropdown */}
-            <AnimatePresence>
-              {showResults && searchQuery.trim().length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute left-0 right-0 sm:min-w-[340px] sm:right-auto md:right-0 top-[calc(100%+10px)] bg-white rounded-2xl border border-[#E4DFD5] shadow-elevated overflow-hidden z-50"
-                >
+            {showResults && searchQuery.trim().length > 0 && (
+              <div className="absolute left-0 right-0 sm:min-w-[340px] sm:right-auto md:right-0 top-[calc(100%+10px)] bg-white rounded-2xl border border-[#E4DFD5] shadow-elevated overflow-hidden z-50">
                   <div className="px-4 py-2.5 bg-[#F7F5F0] border-b border-[#EAE5DC] flex items-center justify-between text-xs font-semibold text-[#5C6D65]">
                     <span>{searchResults.length} match{searchResults.length === 1 ? '' : 'es'}</span>
                     <span className="text-[10px] uppercase tracking-wider text-[#8C9992]">ESC to close</span>
@@ -281,9 +264,8 @@ const Navbar = () => {
                       ))
                     )}
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+            )}
           </div>
 
           {/* Right Actions */}
@@ -313,44 +295,26 @@ const Navbar = () => {
               className="hidden sm:flex relative w-10 h-10 rounded-full bg-white border border-[#E4DFD5] items-center justify-center text-[#2B3D35] hover:text-[#D96B4C] hover:border-[#D96B4C]/40 transition-all no-underline shadow-sm"
             >
               <Heart size={18} />
-              <AnimatePresence>
-                {wishlistCount > 0 && (
-                  <motion.span
-                    key={wishlistCount}
-                    initial={{ scale: 0.4, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.4, opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 22 }}
-                    className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D96B4C] text-white text-[10px] font-bold flex items-center justify-center shadow"
-                  >
-                    {wishlistCount}
-                  </motion.span>
-                )}
-              </AnimatePresence>
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D96B4C] text-white text-[10px] font-bold flex items-center justify-center shadow">
+                  {wishlistCount}
+                </span>
+              )}
             </Link>
 
             {/* Cart */}
             <Link
               to="/cart"
               aria-label="Shopping bag"
-              className="relative flex items-center gap-2 h-10 px-3 sm:px-3.5 rounded-full bg-[#0B1F18] text-white hover:bg-[#0D6848] transition-all no-underline shadow-sm"
+              className="relative flex items-center gap-2 h-10 px-3 sm:px-3.5 rounded-full bg-[#0B1F18] text-white hover:bg-[#0D6848] transition-colors no-underline shadow-sm"
             >
               <ShoppingBag size={17} />
               <span className="hidden sm:inline text-xs font-bold tracking-wide">Bag</span>
-              <AnimatePresence mode="popLayout">
-                {cartCount > 0 && (
-                  <motion.span
-                    key={cartCount}
-                    initial={{ scale: 0.4, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.4, opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 20 }}
-                    className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#42BE8C] text-[#071A14] text-[11px] font-extrabold flex items-center justify-center tabular-nums"
-                  >
-                    {cartCount}
-                  </motion.span>
-                )}
-              </AnimatePresence>
+              {cartCount > 0 && (
+                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#42BE8C] text-[#071A14] text-[11px] font-extrabold flex items-center justify-center tabular-nums">
+                  {cartCount}
+                </span>
+              )}
             </Link>
 
             {/* Profile or Sign In */}
@@ -389,15 +353,8 @@ const Navbar = () => {
       <ScrollProgressBar />
 
       {/* Mobile Expandable Search */}
-      <AnimatePresence>
-        {searchOpenMobile && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="md:hidden overflow-hidden border-t border-[#E4DFD5] bg-white px-4 py-3"
-          >
+      {searchOpenMobile && (
+        <div className="md:hidden border-t border-[#E4DFD5] bg-white px-4 py-3">
             <form onSubmit={handleSearchSubmit} className="flex items-center bg-[#F7F5F0] border border-[#DDD6C8] rounded-xl px-3 py-2">
               <Search size={16} className="text-[#78877F] mr-2" />
               <input
@@ -429,20 +386,12 @@ const Navbar = () => {
                 ))}
               </div>
             )}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
 
       {/* Mobile Navigation Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden overflow-hidden border-t border-[#E4DFD5] bg-[#F7F5F0]"
-          >
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-[#E4DFD5] bg-[#F7F5F0]">
             <div className="px-4 py-4 space-y-1.5">
               {navLinks.map((link) => {
                 const Icon = link.icon;
@@ -477,9 +426,8 @@ const Navbar = () => {
                 {signedIn ? 'My Profile' : 'Sign In / Join'}
               </Link>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </header>
   );
 };

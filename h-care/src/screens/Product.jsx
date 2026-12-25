@@ -238,7 +238,7 @@ const Product = () => {
               />
               {/* Floating Badges */}
               <div className="absolute top-5 left-5 flex flex-wrap items-center gap-2">
-                <span className="px-3.5 py-1.5 rounded-full bg-[#0B1F18]/88 text-white text-xs font-bold backdrop-blur-md">
+                <span className="px-3.5 py-1.5 rounded-full bg-[#0B1F18]/92 text-white text-xs font-bold">
                   {product.condition || 'Used'}
                 </span>
                 {savingsPct > 0 && (
@@ -252,7 +252,7 @@ const Product = () => {
                 type="button"
                 onClick={handleToggleSave}
                 aria-label="Toggle wishlist"
-                className={`absolute top-5 right-5 w-11 h-11 rounded-full flex items-center justify-center backdrop-blur-md shadow-md transition-all ${
+                className={`absolute top-5 right-5 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-colors ${
                   saved ? 'bg-[#D96B4C] text-white' : 'bg-white/90 text-[#0B1F18] hover:text-[#D96B4C]'
                 }`}
               >

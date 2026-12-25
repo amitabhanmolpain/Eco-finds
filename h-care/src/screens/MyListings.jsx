@@ -191,7 +191,7 @@ const MyListings = () => {
                   className="w-full h-full object-cover"
                 />
                 <span
-                  className={`absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold backdrop-blur-md shadow-sm ${
+                  className={`absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm ${
                     (l.status || 'Available') === 'Available'
                       ? 'bg-[#0B1F18]/88 text-[#7CD8B1]'
                       : 'bg-rose-600 text-white'

@@ -298,7 +298,7 @@ const EditListing = () => {
             <div className="bg-white rounded-[24px] border border-[#E6E0D5] shadow-elevated overflow-hidden">
               <div className="relative aspect-[4/3.4] bg-[#F2EFE8]">
                 <img src={previewImage} alt="Preview" className="w-full h-full object-cover" />
-                <span className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md ${status === 'Sold' ? 'bg-rose-600 text-white' : 'bg-[#0B1F18]/88 text-white'}`}>
+                <span className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold ${status === 'Sold' ? 'bg-rose-600 text-white' : 'bg-[#0B1F18]/92 text-white'}`}>
                   {status}
                 </span>
               </div>

@@ -93,7 +93,7 @@ const Category = () => {
           <div className="relative h-full p-7 sm:p-10 flex flex-col justify-between">
             <Link
               to="/home"
-              className="w-fit inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-bold hover:bg-white/25 transition-colors no-underline"
+              className="w-fit inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/20 border border-white/25 text-white text-xs font-bold hover:bg-white/30 transition-colors no-underline"
             >
               <ArrowLeft size={14} />
               Back to Explore

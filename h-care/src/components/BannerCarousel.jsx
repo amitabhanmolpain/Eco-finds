@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ArrowRight, Sparkles } from 'lucide-react';
 
 const slides = [
@@ -39,7 +38,7 @@ const slides = [
   },
 ];
 
-const BannerCarousel = ({ interval = 5200 }) => {
+const BannerCarousel = ({ interval = 5500 }) => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -53,38 +52,26 @@ const BannerCarousel = ({ interval = 5200 }) => {
 
   const prev = () => setIndex((i) => (i - 1 + slides.length) % slides.length);
   const next = () => setIndex((i) => (i + 1) % slides.length);
-  const slide = slides[index];
 
   return (
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative w-full h-[320px] sm:h-[360px] md:h-[400px] rounded-[28px] overflow-hidden shadow-elevated border border-[#E4DFD5] bg-[#0B1F18] group"
+      className="relative w-full h-[320px] sm:h-[360px] md:h-[400px] rounded-[24px] overflow-hidden shadow-elevated border border-[#E4DFD5] bg-[#0B1F18] group"
     >
-      <AnimatePresence mode="wait">
-        <motion.div
+      {slides.map((slide, i) => (
+        <div
           key={slide.id}
-          initial={{ opacity: 0, scale: 1.05 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.98 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-0"
+          className={`absolute inset-0 transition-opacity duration-300 ${
+            i === index ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
+          }`}
         >
-          <img
-            src={slide.image}
-            alt={slide.title}
-            className="w-full h-full object-cover"
-          />
+          <img src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
           <div className={`absolute inset-0 bg-gradient-to-r ${slide.accent}`} />
 
           <div className="relative h-full max-w-7xl mx-auto px-8 sm:px-14 flex flex-col justify-center">
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.12 }}
-              className="max-w-xl"
-            >
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[#B0EAD0] text-xs font-bold tracking-wide mb-5">
+            <div className="max-w-xl">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-[#B0EAD0] text-xs font-bold tracking-wide mb-5">
                 <Sparkles size={13} />
                 {slide.eyebrow}
               </div>
@@ -94,27 +81,26 @@ const BannerCarousel = ({ interval = 5200 }) => {
                   {slide.titleAccent}
                 </span>
               </h3>
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-7 max-w-md">
+              <p className="text-sm sm:text-base text-white/85 leading-relaxed mb-7 max-w-md">
                 {slide.subtitle}
               </p>
               <Link
                 to={slide.to}
-                className="btn-shimmer inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white text-[#0B1F18] hover:bg-[#D6F5E6] font-bold text-sm transition-colors no-underline shadow-lg"
+                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white text-[#0B1F18] hover:bg-[#D6F5E6] font-bold text-sm transition-colors no-underline shadow-md"
               >
                 {slide.cta}
                 <ArrowRight size={16} />
               </Link>
-            </motion.div>
+            </div>
           </div>
-        </motion.div>
-      </AnimatePresence>
+        </div>
+      ))}
 
-      {/* Prev / Next */}
       <button
         type="button"
         onClick={prev}
         aria-label="Previous slide"
-        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white text-white hover:text-[#0B1F18] backdrop-blur-md border border-white/25 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
+        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-[#0B1F18] border border-white/25 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"
       >
         <ChevronLeft size={20} />
       </button>
@@ -122,36 +108,26 @@ const BannerCarousel = ({ interval = 5200 }) => {
         type="button"
         onClick={next}
         aria-label="Next slide"
-        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white text-white hover:text-[#0B1F18] backdrop-blur-md border border-white/25 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
+        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-[#0B1F18] border border-white/25 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"
       >
         <ChevronRight size={20} />
       </button>
 
-      {/* Progress indicators */}
-      <div className="absolute bottom-5 left-8 sm:left-14 flex items-center gap-2.5">
+      <div className="absolute bottom-5 left-8 sm:left-14 z-20 flex items-center gap-2">
         {slides.map((s, i) => (
           <button
             key={s.id}
             type="button"
             onClick={() => setIndex(i)}
             aria-label={`Go to slide ${i + 1}`}
-            className="relative h-1.5 w-10 sm:w-14 rounded-full bg-white/25 overflow-hidden"
-          >
-            {i === index && (
-              <motion.span
-                key={`bar-${index}-${paused}`}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: paused ? 0.5 : 1 }}
-                transition={{ duration: interval / 1000, ease: 'linear' }}
-                className="absolute inset-0 origin-left bg-[#7CD8B1] rounded-full"
-              />
-            )}
-          </button>
+            className={`h-1.5 rounded-full transition-all duration-200 ${
+              i === index ? 'w-10 bg-[#7CD8B1]' : 'w-3 bg-white/35 hover:bg-white/60'
+            }`}
+          />
         ))}
       </div>
 
-      {/* Slide counter */}
-      <div className="hidden sm:block absolute bottom-5 right-8 font-mono text-xs text-white/70 tracking-widest">
+      <div className="hidden sm:block absolute bottom-5 right-8 z-20 font-mono text-xs text-white/75 tracking-widest">
         0{index + 1} / 0{slides.length}
       </div>
     </div>

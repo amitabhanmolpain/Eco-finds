@@ -69,8 +69,8 @@ const Signup = () => {
     <div className="min-h-screen bg-[#F7F5F0] grid lg:grid-cols-12">
       {/* Left Editorial Panel */}
       <div className="hidden lg:flex lg:col-span-6 relative forest-mesh text-white p-12 flex-col justify-between overflow-hidden">
-        <div className="pointer-events-none absolute top-[-100px] left-[-60px] w-96 h-96 rounded-full bg-emerald-400/20 blur-[100px] animate-blob" />
-        <div className="pointer-events-none absolute bottom-[-80px] right-[-60px] w-80 h-80 rounded-full bg-[#D96B4C]/18 blur-[95px] animate-blob" style={{ animationDelay: '3s' }} />
+        <div className="pointer-events-none absolute top-[-100px] left-[-60px] w-96 h-96 rounded-full bg-emerald-400/15 blur-[90px]" />
+        <div className="pointer-events-none absolute bottom-[-80px] right-[-60px] w-80 h-80 rounded-full bg-[#D96B4C]/12 blur-[80px]" />
 
         <div className="relative z-10">
           <BrandLogo dark size="lg" />
@@ -82,7 +82,7 @@ const Signup = () => {
           transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
           className="relative z-10 max-w-lg my-auto"
         >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[#7CD8B1] text-xs font-bold mb-6 backdrop-blur-md">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 border border-white/20 text-[#7CD8B1] text-xs font-bold mb-6">
             <Sprout size={14} />
             Free For Every Student
           </div>

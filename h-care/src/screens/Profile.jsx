@@ -137,7 +137,7 @@ const Profile = () => {
           <section className="relative rounded-[30px] overflow-hidden bg-white border border-[#E6E0D5] shadow-elevated mb-8">
             {/* Dark Forest Cover */}
             <div className="h-36 sm:h-44 forest-mesh relative">
-              <div className="absolute top-4 right-5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[#B0EAD0] text-xs font-bold backdrop-blur-md">
+              <div className="absolute top-4 right-5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[#B0EAD0] text-xs font-bold">
                 <ShieldCheck size={13} />
                 Verified Campus Member
               </div>
